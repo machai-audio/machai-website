@@ -41,6 +41,7 @@ export const plugins: Plugin[] = [
   },
   {
     id: 'sidechain',
+    colors: ['#ff7a59', '#a98bff'],
     name: 'Sidechain',
     byMachai: true,
     kind: 'Effect',
@@ -49,6 +50,7 @@ export const plugins: Plugin[] = [
   },
   {
     id: 'eq',
+    colors: ['#5aa9ff', '#7cf0b4'],
     name: 'EQ',
     byMachai: true,
     kind: 'Effect',
@@ -57,6 +59,7 @@ export const plugins: Plugin[] = [
   },
   {
     id: 'granular',
+    colors: ['#e86bff', '#ffd166'],
     name: 'Granular',
     byMachai: true,
     kind: 'Granular synth',
@@ -65,6 +68,7 @@ export const plugins: Plugin[] = [
   },
   {
     id: 'delay',
+    colors: ['#2ec4b6', '#ffb547'],
     name: 'Delay',
     byMachai: true,
     kind: 'Effect',
@@ -73,6 +77,7 @@ export const plugins: Plugin[] = [
   },
   {
     id: 'chorus',
+    colors: ['#c39bff', '#5ee6e0'],
     name: 'Chorus',
     byMachai: true,
     kind: 'Effect',
@@ -81,6 +86,7 @@ export const plugins: Plugin[] = [
   },
   {
     id: 'reverb',
+    colors: ['#4f6bff', '#b8ecff'],
     name: 'Reverb',
     byMachai: true,
     kind: 'Effect',
@@ -89,6 +95,7 @@ export const plugins: Plugin[] = [
   },
   {
     id: 'compressor',
+    colors: ['#ff8a3d', '#6fa8dc'],
     name: 'Compressor',
     byMachai: true,
     kind: 'Effect',
@@ -97,6 +104,7 @@ export const plugins: Plugin[] = [
   },
   {
     id: 'gate',
+    colors: ['#ff4d5e', '#e8e4da'],
     name: 'Gate',
     byMachai: true,
     kind: 'Effect',
@@ -105,6 +113,7 @@ export const plugins: Plugin[] = [
   },
   {
     id: 'drive',
+    colors: ['#ff4b3e', '#ffa62b'],
     name: 'Drive',
     byMachai: true,
     kind: 'Effect',
@@ -113,6 +122,7 @@ export const plugins: Plugin[] = [
   },
   {
     id: 'gain',
+    colors: ['#f2f2f2', '#8a8a8a'],
     name: 'Gain',
     byMachai: true,
     kind: 'Effect',
