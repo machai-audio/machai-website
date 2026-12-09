@@ -1,0 +1,166 @@
+---
+import Base from '../layouts/Base.astro';
+import { plugins, released, statusLabel } from '../data/plugins';
+
+const coming = plugins.length - released.length;
+const machai = plugins.find((p) => p.id === 'machai')!;
+---
+<Base>
+  <section class="rule hero">
+    <h1 class="display h-xl">Free plugins that work. Learn one, learn them all.</h1>
+    <div class="hero-row">
+      <p class="lede soft">Machai is a growing set of instruments and effects for Logic, Ableton and the rest, made by one person and given away. There's no account, no trial and no catch.</p>
+      <div class="actions">
+        <a class="btn btn-light" href="/plugins">See the plugins</a>
+        <a class="btn btn-outline" href="/library">Sound library</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="suite" aria-labelledby="suite-label">
+    <div class="suite-head">
+      <span id="suite-label" class="mono muted small">The suite · {released.length} out · {coming} coming</span>
+      <span class="arrows">
+        <button type="button" class="arrow" data-scroll="-1" aria-label="Previous plugins">
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+        </button>
+        <button type="button" class="arrow" data-scroll="1" aria-label="Next plugins">
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+        </button>
+      </span>
+    </div>
+    <ul class="track" id="suite-track">
+      {plugins.map((p, i) =>
+        p.status === 'released' && p.colors ? (
+          <li class="tile tile-out" style={`--a:${p.colors[0]};--b:${p.colors[1]}`}>
+            <a href={p.page}>
+              <span class="mono small">{String(i + 1).padStart(2, '0')} · {p.kind.toLowerCase()}</span>
+              <span>
+                <span class="tile-name">{p.name}</span>
+                <span class="tile-meta">Out now, v{p.version} · Download, free →</span>
+              </span>
+            </a>
+          </li>
+        ) : (
+          <li class="tile tile-soon">
+            <span class="mono small">{String(i + 1).padStart(2, '0')} · {p.kind.toLowerCase()}</span>
+            <span>
+              <span class="tile-name">{p.name}</span>
+              <span class="small">{statusLabel[p.status][0].toUpperCase() + statusLabel[p.status].slice(1)}.{p.colors ? '' : ' Colours to come.'}</span>
+            </span>
+          </li>
+        )
+      )}
+      <li class="tile tile-more">More plugins follow, each with its own colours. New ones join the end of this row.</li>
+    </ul>
+  </section>
+
+  <section class="section rule">
+    <h2 class="display h-lg fff">Free. Fast. Flexible.<br /><span class="muted">Choose 3.</span></h2>
+    <div class="cols">
+      <div>
+        <h3 class="h-sm">Free</h3>
+        <p class="muted">Every plugin, every sound library, every update. No account, no trial, no feature held back for a paid version.</p>
+      </div>
+      <div>
+        <h3 class="h-sm">Fast</h3>
+        <p class="muted">Native code from the audio engine to the interface, which is drawn on your Mac's GPU. Plugins open quickly and stay light, so you can stack instances.</p>
+      </div>
+      <div>
+        <h3 class="h-sm">Flexible</h3>
+        <p class="muted">Deep where it counts: Machai's 16-slot mod matrix routes envelopes, LFOs, macros and MIDI to 27 destinations, and its effects run on three channels. Clean pads to snarling basses from one synth.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section rule identity">
+    <div class="identity-text">
+      <h2 class="display h-md">Instantly identifiable</h2>
+      <p class="muted">Every Machai plugin shares the same calm greys and layout, then makes them its own with a pair of colours. In a busy session you know which window is which before you read a word. {machai.name}'s are lime and aqua.</p>
+    </div>
+    <div class="swatches" aria-hidden="true">
+      {plugins.flatMap((p) => (p.colors ? p.colors : [null, null]).slice(0, p.colors ? 2 : 1)).map((c) =>
+        c ? <span style={`background:${c}`}></span> : <span class="empty"></span>
+      )}
+    </div>
+  </section>
+
+  <section class="section rule">
+    <h2 class="display h-lg way">Your plugin, your way.</h2>
+    <ul class="byo">
+      <li><strong>Bring your own sound</strong><p class="muted">Save sounds into your own folders, and add free libraries from the <a href="/library">Library</a>.</p></li>
+      <li><strong>Bring your own theme</strong><p class="muted">Machai's own look is built in. Download more, or make your own. <a href="/themes">Themes</a></p></li>
+      <li><strong>Bring your own effects chain</strong><p class="muted">Use the built-in effects, or switch them off and run your favourite plugins after it.</p></li>
+      <li><strong>Bring your own DAW</strong><p class="muted">AU for Logic and GarageBand, VST3 and CLAP for Ableton, Cubase, FL Studio, Bitwig and Reaper.</p></li>
+    </ul>
+    <p class="closing soft">Plugins by Machai fit into your setup, not the other way round.</p>
+  </section>
+
+  <section class="section rule split page-end">
+    <h2 class="side display h-md">Latest</h2>
+    <div class="body">
+      <div class="log"><span class="mono muted small">[DATE]</span><span><a href="/plugins/machai">Machai 0.1.0</a> is out: AU, VST3 and CLAP for macOS.</span></div>
+      <div class="log"><span class="mono muted small">now</span><span class="soft">Working on Sidechain by Machai.</span></div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const track = document.getElementById('suite-track');
+  document.querySelectorAll<HTMLButtonElement>('[data-scroll]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const tile = track?.querySelector('li');
+      const step = tile ? tile.getBoundingClientRect().width + 12 : 400;
+      track?.scrollBy({ left: Number(button.dataset.scroll) * step, behavior: 'smooth' });
+    });
+  });
+</script>
+
+<style>
+  .small { font-size: 13px; }
+  .hero { padding-top: 28px; }
+  .hero h1 { max-width: 1050px; }
+  .hero-row { display: flex; flex-wrap: wrap; gap: 16px 40px; align-items: center; margin-top: 36px; }
+  .lede { flex: 1 1 420px; max-width: 600px; margin: 0; font-size: 18px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+  .suite { margin-top: 80px; }
+  .suite-head { display: flex; align-items: center; gap: 16px; margin-bottom: 12px; }
+  .arrows { margin-left: auto; display: flex; gap: 8px; }
+  .arrow { width: 44px; height: 44px; border-radius: var(--radius); border: 1px solid var(--border); background: transparent; color: var(--text); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+  .arrow:hover { border-color: var(--muted); }
+  .track { list-style: none; margin: 0; padding: 0 0 4px; display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; }
+  .track::-webkit-scrollbar { display: none; }
+  .tile { flex: none; width: min(400px, 86vw); min-height: 320px; scroll-snap-align: start; border-radius: var(--radius); }
+  .tile, .tile > a { display: flex; flex-direction: column; justify-content: space-between; padding: 24px; }
+  .tile-out { width: min(520px, 86vw); padding: 0; background: linear-gradient(135deg, var(--a) 0 50%, var(--b) 50% 100%); }
+  .tile-out a { flex: 1; color: var(--bg); text-decoration: none; }
+  .tile-out .tile-name { font-size: 64px; letter-spacing: -0.04em; line-height: 0.95; }
+  .tile-name { display: block; font-size: 44px; line-height: 1; font-weight: 600; letter-spacing: -0.03em; color: var(--text-soft); }
+  .tile-out .tile-name { color: var(--bg); }
+  .tile-meta { display: block; margin-top: 10px; font-size: 15px; font-weight: 500; }
+  .tile-soon { border: 1px dashed var(--border-strong); color: var(--muted); }
+  .tile-more { justify-content: flex-end; background: var(--panel); color: var(--muted); }
+
+  .fff { margin-bottom: 40px; }
+  .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 32px 48px; }
+  .cols p { margin: 0; }
+
+  .identity { display: flex; flex-wrap: wrap; gap: 32px 48px; align-items: center; }
+  .identity-text { flex: 1 1 420px; max-width: 560px; }
+  .identity-text h2 { margin-bottom: 16px; }
+  .identity-text p { margin: 0; font-size: 17px; }
+  .swatches { flex: 1 1 360px; display: flex; gap: 10px; }
+  .swatches span { flex: 1; height: 160px; border-radius: var(--radius); }
+  .swatches .empty { border: 1px dashed var(--border-strong); }
+
+  .way { margin-bottom: 32px; }
+  .byo { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); border-top: 1px solid var(--border); }
+  .byo li { padding: 20px 24px 20px 0; border-bottom: 1px solid var(--border); }
+  .byo strong { font-size: 20px; font-weight: 600; }
+  .byo p { margin: 6px 0 0; font-size: 15px; }
+  .closing { margin: 24px 0 0; font-size: 18px; }
+
+  .log { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 24px; padding: 14px 0; border-bottom: 1px solid var(--border); }
+  .log > :first-child { width: 120px; }
+</style>

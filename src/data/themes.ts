@@ -1,0 +1,60 @@
+// The theme marketplace, read from the machai-themes repository (the `themes` submodule):
+// one JSON file per theme in `themes/themes/`, and a screenshot per plugin in
+// `themes/previews/<id>/<plugin>.jpg`. To add a theme, add it there, not here.
+
+interface ThemeFile {
+  name: string;
+  author: string;
+  basedOn?: string;
+  appearance: 'dark' | 'light';
+  colors: Record<string, string>;
+}
+
+const files = import.meta.glob<ThemeFile>('../../themes/themes/*.json', { eager: true, import: 'default' });
+const raw = import.meta.glob<string>('../../themes/themes/*.json', { eager: true, query: '?raw', import: 'default' });
+const previewUrls = import.meta.glob<string>('../../themes/previews/*/*.jpg', { eager: true, query: '?url', import: 'default' });
+
+/** Themes the plugins ship with, shown as built in rather than as a download. */
+const BUILT_IN = new Set(['machai']);
+
+export interface Theme {
+  id: string;
+  name: string;
+  appearance: 'dark' | 'light';
+  colors: Record<string, string>;
+  builtIn: boolean;
+  author: string;
+  basedOn?: string;
+  /** The file people download and install. */
+  json: string;
+  /** Screenshot of the theme in each plugin, keyed by plugin id. */
+  previews: Record<string, string>;
+}
+
+function previewsFor(id: string): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const [path, url] of Object.entries(previewUrls)) {
+    const [folder, file] = path.split('/').slice(-2);
+    if (folder === id) out[file.replace(/\.jpg$/, '')] = url;
+  }
+  return out;
+}
+
+export const themes: Theme[] = Object.entries(files)
+  .map(([path, file]) => {
+    const id = path.split('/').pop()!.replace(/\.json$/, '');
+    return {
+      id,
+      name: file.name,
+      appearance: file.appearance,
+      colors: file.colors,
+      builtIn: BUILT_IN.has(id),
+      author: file.author,
+      basedOn: file.basedOn,
+      json: raw[path],
+      previews: previewsFor(id),
+    };
+  })
+  .sort((a, b) => Number(b.builtIn) - Number(a.builtIn) || a.name.localeCompare(b.name));
+
+export const THEMES_REPO = 'https://github.com/Samuel-Roach/machai-themes';

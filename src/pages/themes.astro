@@ -1,0 +1,140 @@
+---
+import Base from '../layouts/Base.astro';
+import { themes, THEMES_REPO } from '../data/themes';
+import { plugins } from '../data/plugins';
+
+const swatchKeys = ['background', 'panel', 'text', 'accent', 'modulation'];
+const firstPlugin = plugins.find((p) => p.status === 'released')!;
+---
+<Base title="Themes" description="Themes for every Machai plugin: one built in, more to download.">
+  <section class="rule head">
+    <h1 class="display giant">Themes</h1>
+    <p class="muted">Every plugin comes with its own look built in. Download more here, or make your own and share it. A theme you install is used by every Machai plugin.</p>
+  </section>
+
+  <div class="controls">
+    <div class="group" role="group" aria-label="Preview in">
+      <span class="mono muted small">Preview in</span>
+      {plugins.map((p) => (
+        <button type="button" class="pill" data-plugin={p.id} aria-pressed={p.id === firstPlugin.id ? 'true' : 'false'} disabled={p.status !== 'released'}>
+          {p.colors && <span class="dots" aria-hidden="true">{p.colors.map((c) => <span style={`background:${c}`}></span>)}</span>}
+          {p.name}{p.status !== 'released' && <span class="muted"> · soon</span>}
+        </button>
+      ))}
+    </div>
+    <div class="group" role="group" aria-label="Show">
+      {['All', 'Dark', 'Light'].map((f) => (
+        <button type="button" class="pill" data-filter={f.toLowerCase()} aria-pressed={f === 'All' ? 'true' : 'false'}>{f}</button>
+      ))}
+    </div>
+  </div>
+
+  <ul class="grid">
+    {themes.map((t) => (
+      <li class="card" data-appearance={t.appearance}>
+        <div class="shot" style={`background:${t.colors.background}`}>
+          <img src={t.previews[firstPlugin.id]} data-previews={JSON.stringify(t.previews)} alt={`${firstPlugin.name} in the ${t.name} theme`} width="1400" height="770" loading="lazy" decoding="async" />
+        </div>
+        <div class="card-body">
+          <div class="title-row">
+            <h2>{t.name}</h2>
+            <span class="mono muted small">{t.appearance}</span>
+          </div>
+          <div class="swatches" aria-hidden="true">
+            {swatchKeys.map((k) => <span style={`background:${t.colors[k]}`}></span>)}
+          </div>
+          <div class="foot-row">
+            <span class="muted small">by {t.author}{t.basedOn && `, after ${t.basedOn}`}</span>
+            {t.builtIn ? (
+              <span class="mono small built-in">built in</span>
+            ) : (
+              <a class="btn btn-outline small-btn" href={`/themes/${t.id}.json`} download={`${t.id}.json`}>Download</a>
+            )}
+          </div>
+        </div>
+      </li>
+    ))}
+  </ul>
+
+  <section class="section rule split">
+    <h2 class="side display h-md">Installing a theme</h2>
+    <ol class="body soft steps">
+      <li>Download the theme. It's a small <code>.json</code> file.</li>
+      <li>In the plugin, open the <strong>Global</strong> page and click <strong>Install theme…</strong> in Appearance.</li>
+      <li>Pick the file. The theme is applied straight away, and every Machai plugin can use it.</li>
+    </ol>
+  </section>
+
+  <section class="section rule split page-end">
+    <h2 class="side display h-md">Make your own</h2>
+    <div class="body soft make">
+      <p>A theme is eleven colours in a JSON file: background, panels, borders, text, the accent and the modulation colour. Start from <a href={`/themes/${themes[1]?.id ?? 'machai'}.json`}>any theme here</a>, change the colours, and install it to try it out.</p>
+      <p>Want it listed here for everyone? Open a pull request on <a href={THEMES_REPO}>machai-themes</a> with your theme and a screenshot of it in each plugin. The README there has the details.</p>
+    </div>
+  </section>
+</Base>
+
+<script>
+  // Show a screenshot only once it has fully loaded, so it never draws in half at a time.
+  const reveal = (img: HTMLImageElement) => {
+    img.classList.remove('loaded');
+    const show = () => img.decode().catch(() => {}).then(() => img.classList.add('loaded'));
+    if (img.complete && img.naturalWidth) show();
+    else img.addEventListener('load', show, { once: true });
+  };
+  document.querySelectorAll<HTMLImageElement>('.shot img').forEach(reveal);
+
+  const cards = Array.from(document.querySelectorAll<HTMLLIElement>('.card'));
+  const pluginButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-plugin]'));
+  const filterButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-filter]'));
+
+  pluginButtons.forEach((button) =>
+    button.addEventListener('click', () => {
+      const id = button.dataset.plugin!;
+      pluginButtons.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+      for (const card of cards) {
+        const img = card.querySelector('img')!;
+        const previews = JSON.parse(img.dataset.previews!);
+        if (previews[id] && img.getAttribute('src') !== previews[id]) {
+          img.src = previews[id];
+          reveal(img);
+        }
+      }
+    }),
+  );
+
+  filterButtons.forEach((button) =>
+    button.addEventListener('click', () => {
+      const f = button.dataset.filter!;
+      filterButtons.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+      for (const card of cards) card.hidden = f !== 'all' && card.dataset.appearance !== f;
+    }),
+  );
+</script>
+
+<style>
+  .head { display: flex; flex-wrap: wrap; gap: 24px 48px; align-items: flex-end; }
+  .head p { flex: 1 1 360px; max-width: 560px; margin: 0 0 8px; }
+  .small { font-size: 13px; }
+  .controls { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; margin: 48px 0 20px; }
+  .group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .group .mono { margin-right: 6px; }
+  .pill { display: inline-flex; align-items: center; gap: 8px; }
+  .grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 32px 20px; }
+  .shot { border-radius: var(--radius); border: 1px solid var(--border); aspect-ratio: 1400 / 770; overflow: hidden; }
+  .shot img { width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.25s; }
+  .shot img.loaded { opacity: 1; }
+  .card-body { padding-top: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .title-row { display: flex; align-items: baseline; gap: 10px; }
+  .title-row h2 { margin: 0; font-size: 20px; font-weight: 600; }
+  .swatches { display: flex; gap: 4px; }
+  .swatches span { flex: 1; height: 14px; border-radius: 3px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12); }
+  .foot-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .small-btn { min-height: 36px; padding: 0 14px; font-size: 14px; }
+  .built-in { color: var(--accent); }
+  .steps { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; max-width: 760px; }
+  .steps strong { color: var(--text); font-weight: 600; }
+  .make { max-width: 720px; }
+  .make p { margin: 0 0 14px; }
+  @media (max-width: 420px) { .grid { grid-template-columns: 1fr; } }
+</style>

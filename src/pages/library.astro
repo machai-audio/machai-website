@@ -1,0 +1,76 @@
+---
+import Base from '../layouts/Base.astro';
+import { libraries, LIBRARY_REPO } from '../data/libraries';
+import { plugins } from '../data/plugins';
+
+const nameOf = (id: string) => plugins.find((p) => p.id === id)?.name ?? id;
+const colorOf = (id: string) => plugins.find((p) => p.id === id)?.colors?.[0];
+---
+<Base title="Library" description="Free sound libraries for Machai plugins.">
+  <section class="rule head">
+    <h1 class="display giant">Library</h1>
+    <p class="muted">Free sound libraries for Machai plugins. Each library installs from inside the plugin and shows up as a folder in its sound browser.</p>
+  </section>
+
+  <section class="list" aria-label="Libraries">
+    {libraries.length === 0 ? (
+      <div class="empty">
+        <p class="soft">No libraries yet. The first ones arrive with Machai's sound browser.</p>
+        <p class="muted small">Made a set of sounds you'd like to share? Open a pull request on <a href={LIBRARY_REPO}>machai-library</a>.</p>
+      </div>
+    ) : (
+      libraries.map((lib, i) => (
+        <div class="row">
+          <span class="mono muted num">{String(i + 1).padStart(2, '0')}</span>
+          <div class="what">
+            <div class="lib-name">{lib.name}</div>
+            <div class="muted">{lib.description}</div>
+          </div>
+          <span class="for">
+            {lib.plugins.map((id) => <span class="dot" style={`background:${colorOf(id) ?? 'var(--muted)'}`}></span>)}
+            for {lib.plugins.map(nameOf).join(', ')} {lib.minVersion}+
+          </span>
+          <span class="mono muted small">{lib.sounds} sounds · {lib.download.size} · by {lib.author}</span>
+          <a class="btn btn-outline" href={lib.download.url} download>Download</a>
+        </div>
+      ))
+    )}
+  </section>
+
+  {libraries.length > 0 && <p class="share muted">Made a set of sounds you'd like to share? Open a pull request on <a href={LIBRARY_REPO}>machai-library</a>.</p>}
+
+  <section class="section rule split page-end">
+    <h2 class="side display h-md">Installing a library</h2>
+    <div class="body steps-wrap">
+      <p class="soft">You need the plugin installed first. <a href="/plugins">Get it on the Plugins page.</a></p>
+      <ol class="soft">
+        <li>Download the library. It's a single <code>.machai-library</code> file; you don't need to unzip it.</li>
+        <li>Open the plugin in your DAW and click the sound name at the top to open the sound browser.</li>
+        <li>Choose <strong>Install Library…</strong> and pick the file you downloaded. Or drag the file onto the plugin window.</li>
+        <li>The library appears as its own folder in the browser, next to your sounds. You can delete the downloaded file.</li>
+      </ol>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .head { display: flex; flex-wrap: wrap; gap: 24px 48px; align-items: flex-end; }
+  .head p { flex: 1 1 360px; max-width: 520px; margin: 0 0 8px; }
+  .list { margin-top: 56px; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .empty { padding: 32px 0 32px 68px; }
+  .empty p { margin: 0 0 6px; }
+  .small { font-size: 13px; }
+  .row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 28px; padding: 20px 0; }
+  .row + .row { border-top: 1px solid var(--border); }
+  .num { width: 40px; font-size: 14px; }
+  .what { flex: 1 1 360px; }
+  .lib-name { font-size: clamp(28px, 3.5vw, 44px); line-height: 1.05; font-weight: 600; letter-spacing: -0.02em; }
+  .for { display: flex; align-items: center; gap: 8px; color: var(--text-soft); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; }
+  .share { margin: 16px 0 0 68px; font-size: 15px; }
+  .steps-wrap { max-width: 760px; }
+  .steps-wrap > p { margin: 0 0 16px; }
+  ol { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; }
+  strong { color: var(--text); font-weight: 600; }
+  @media (max-width: 640px) { .empty { padding-left: 0; } }
+</style>

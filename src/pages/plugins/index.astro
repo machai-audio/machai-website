@@ -1,0 +1,189 @@
+---
+import Base from '../../layouts/Base.astro';
+import { plugins, statusLabel } from '../../data/plugins';
+
+// The first released plugin starts open.
+const initial = plugins.findIndex((p) => p.status === 'released');
+---
+<Base title="Plugins" description="Every Machai plugin: free instruments and effects for macOS.">
+  <div class="list" id="plugins">
+    {plugins.map((p, i) => {
+      const open = i === initial;
+      return (
+        <section class:list={['entry', { out: p.status === 'released', open }]} data-entry>
+          <h2 class="head">
+            <button type="button" id={`h-${p.id}`} aria-expanded={open ? 'true' : 'false'} aria-controls={`p-${p.id}`}>
+              <span class="mono muted num">{String(i + 1).padStart(2, '0')}</span>
+              <span class="name">{p.name}{p.byMachai && <span class="by"> by Machai</span>}</span>
+              <span class="meta">
+                <span class="kind">
+                  <span class="dots" aria-hidden="true">
+                    {p.colors ? p.colors.map((c) => <span style={`background:${c}`}></span>) : [<span class="empty"></span>, <span class="empty"></span>]}
+                  </span>
+                  {p.kind}
+                </span>
+                <span class="mono small">{p.status === 'released' ? `${p.formats?.join(' · ')} · v${p.version}` : statusLabel[p.status]}</span>
+              </span>
+              <svg class="chevron" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 7l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            </button>
+          </h2>
+          <div class="panel" id={`p-${p.id}`} role="region" aria-labelledby={`h-${p.id}`} inert={!open}>
+            <div class="panel-inner">
+              {p.screenshot && <img src={p.screenshot} alt={`${p.name}, in its own theme`} width="2400" height="1320" />}
+              <div class="panel-row">
+                <p class="muted">{p.summary} {p.page && <a href={p.page}>More about {p.name}</a>}</p>
+                {p.download && <a class="btn btn-accent" href={p.page}>Download, free</a>}
+              </div>
+            </div>
+          </div>
+        </section>
+      );
+    })}
+  </div>
+  <p class="foot muted">Every plugin shares the same interface and has its own two colours. Sounds for them are in the <a href="/library">Library</a>.</p>
+</Base>
+
+<script>
+  // One plugin open at a time. Clicking a header opens it and closes the others; scrolling a
+  // header up past the upper third of the window does the same. While panels animate, the
+  // page scrolls along so the header you're looking at stays put.
+  const entries = Array.from(document.querySelectorAll<HTMLElement>('[data-entry]'));
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const DURATION = 420;
+  let busy = false;
+
+  const header = (e: HTMLElement) => e.querySelector<HTMLButtonElement>('.head button')!;
+
+  function setOpen(target: HTMLElement | null, anchor: HTMLElement) {
+    const before = anchor.getBoundingClientRect().top;
+    for (const e of entries) {
+      const on = e === target;
+      e.classList.toggle('open', on);
+      header(e).setAttribute('aria-expanded', String(on));
+      e.querySelector<HTMLElement>('.panel')!.inert = !on;
+    }
+    const hold = () => {
+      const drift = anchor.getBoundingClientRect().top - before;
+      if (Math.abs(drift) >= 1) window.scrollBy(0, drift);
+    };
+    if (reduced) {
+      hold();
+      last = tops();
+      return;
+    }
+    busy = true;
+    const start = performance.now();
+    const tick = (now: number) => {
+      hold();
+      if (now - start < DURATION + 60) requestAnimationFrame(tick);
+      else {
+        busy = false;
+        last = tops();
+      }
+    };
+    requestAnimationFrame(tick);
+  }
+
+  for (const e of entries) {
+    header(e).addEventListener('click', () => {
+      setOpen(e.classList.contains('open') ? null : e, e);
+    });
+  }
+
+  // Open a plugin when its header crosses a line 60% of the way down the window: scrolling
+  // down opens the one whose header crossed, scrolling back up opens the one above it.
+  // Only crossings count, so collapsed headers sitting above the line never fight over it.
+  const tops = () => entries.map((e) => e.getBoundingClientRect().top);
+  let last = tops();
+  let queued = false;
+  addEventListener(
+    'scroll',
+    () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => {
+        queued = false;
+        const now = tops();
+        if (busy) return void (last = now);
+        const line = innerHeight * 0.6;
+        let target: HTMLElement | undefined;
+        now.forEach((top, i) => {
+          if (last[i] > line && top <= line) target = entries[i];
+          else if (last[i] <= line && top > line && i > 0 && !target) target = entries[i - 1];
+        });
+        last = now;
+        if (target && !target.classList.contains('open')) setOpen(target, target);
+      });
+    },
+    { passive: true },
+  );
+
+  // Once panels collapse the page can be too short to scroll, so scrolling against the top
+  // or bottom edge steps to the previous or next plugin: one step per gesture.
+  let lastGesture = 0;
+  function step(dir: 1 | -1, now: number) {
+    const fresh = now - lastGesture > 250;
+    lastGesture = now;
+    if (!fresh || busy) return;
+    const i = entries.findIndex((e) => e.classList.contains('open'));
+    const next = entries[i < 0 ? (dir > 0 ? 0 : entries.length - 1) : i + dir];
+    if (next) setOpen(next, next);
+  }
+  const atTop = () => scrollY <= 0;
+  const atBottom = () => scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+  addEventListener(
+    'wheel',
+    (e) => {
+      if (e.deltaY < -2 && atTop()) step(-1, e.timeStamp);
+      else if (e.deltaY > 2 && atBottom()) step(1, e.timeStamp);
+      else lastGesture = e.timeStamp;
+    },
+    { passive: true },
+  );
+  let touchY = 0;
+  addEventListener('touchstart', (e) => { touchY = e.touches[0].clientY; lastGesture = 0; }, { passive: true });
+  addEventListener(
+    'touchmove',
+    (e) => {
+      const dy = touchY - e.touches[0].clientY;
+      if (dy < -40 && atTop()) step(-1, e.timeStamp);
+      else if (dy > 40 && atBottom()) step(1, e.timeStamp);
+    },
+    { passive: true },
+  );
+</script>
+
+<style>
+  .list { border-bottom: 1px solid var(--border); }
+  .entry { border-top: 1px solid var(--border); color: var(--faint); }
+  .entry.out { border-top: 2px solid var(--text); color: var(--text); }
+  .head { margin: 0; font: inherit; }
+  .head button {
+    all: unset; box-sizing: border-box; width: 100%; cursor: pointer;
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 28px; padding: 20px 0;
+  }
+  .head button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .num { width: 40px; flex: none; font-size: 14px; }
+  .name { font-weight: 600; letter-spacing: -0.03em; line-height: 0.95; font-size: clamp(36px, 5vw, 64px); transition: color 0.2s; }
+  .out .name { font-size: clamp(56px, 9vw, 120px); letter-spacing: -0.04em; }
+  .entry:not(.out) .head button:hover .name, .entry:not(.out).open .name { color: var(--text-soft); }
+  .by { font-weight: 400; }
+  .meta { display: flex; flex-direction: column; gap: 4px; font-size: 15px; color: var(--muted); }
+  .kind { display: flex; align-items: center; gap: 8px; color: var(--text-soft); }
+  .small { font-size: 13px; }
+  .chevron { align-self: center; margin-left: auto; color: var(--muted); transition: transform 0.42s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .open .chevron { transform: rotate(180deg); }
+
+  /* Animating grid rows from 0fr to 1fr opens the panel to its natural height. */
+  .panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.42s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .open .panel { grid-template-rows: 1fr; }
+  .panel-inner { min-height: 0; overflow: hidden; opacity: 0; transition: opacity 0.3s; }
+  .open .panel-inner { opacity: 1; transition-delay: 0.08s; }
+  .panel-inner > :last-child { margin-bottom: 32px; }
+  .panel img { border-radius: var(--radius); margin-bottom: 18px; }
+  .panel-row { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 32px; margin-left: 68px; }
+  .panel-row p { flex: 1 1 420px; max-width: 640px; margin: 0; }
+  .foot { margin: 16px 0 max(104px, 30vh) 68px; max-width: 640px; font-size: 15px; }
+  @media (max-width: 640px) { .panel-row, .foot { margin-left: 0; } }
+  @media (prefers-reduced-motion: reduce) { .panel, .panel-inner, .chevron { transition: none; } }
+</style>

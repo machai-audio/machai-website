@@ -1,0 +1,31 @@
+---
+import Base from '../layouts/Base.astro';
+
+const faqs = [
+  { q: 'Why free?', a: '[YOUR ANSWER: why you make these and give them away.]' },
+  { q: 'Which DAWs do they work in?', a: 'Logic Pro and GarageBand use the AU. Ableton Live, Cubase, FL Studio, Bitwig and Reaper load the VST3 or CLAP.' },
+  { q: 'How do I install a plugin?', a: 'Copy one file into your plugins folder. Each plugin’s page has the steps for every format.' },
+  { q: 'Windows?', a: 'Planned, after macOS.' },
+  { q: 'How do I add a sound library?', a: 'Download it, open the plugin’s sound browser and choose Install Library. The Library page has the steps.' },
+  { q: 'How do I change the theme?', a: 'Each plugin has its own look built in. Download more on the Themes page and install them from the plugin’s Global page. A theme you install works in every Machai plugin.' },
+];
+---
+<Base title="FAQ" description="Questions about Machai plugins, libraries and themes.">
+  <section class="rule split page-end">
+    <h1 class="side display h-md">FAQ</h1>
+    <div class="body grid">
+      {faqs.map((f) => (
+        <div>
+          <h2>{f.q}</h2>
+          <p class="muted">{f.a}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 28px 40px; }
+  h2 { margin: 0 0 6px; font-size: 17px; font-weight: 600; }
+  p { margin: 0; }
+</style>

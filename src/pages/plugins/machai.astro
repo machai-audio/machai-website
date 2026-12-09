@@ -1,0 +1,135 @@
+---
+import Base from '../../layouts/Base.astro';
+import { plugins } from '../../data/plugins';
+
+const p = plugins.find((x) => x.id === 'machai')!;
+const formats = [
+  {
+    id: 'au', name: 'AU', daws: 'Logic, GarageBand', file: 'Machai.component', folder: '~/Library/Audio/Plug-Ins/Components',
+    last: 'In Logic, choose AU Instruments › Machai on a software instrument track. If it isn’t listed, rescan it in Logic Pro › Settings › Plug-in Manager.',
+  },
+  {
+    id: 'vst3', name: 'VST3', daws: 'Ableton, Cubase, FL Studio', file: 'Machai.vst3', folder: '~/Library/Audio/Plug-Ins/VST3',
+    last: 'Restart your DAW or rescan plugins in its settings. Machai shows up with your instruments.',
+  },
+  {
+    id: 'clap', name: 'CLAP', daws: 'Bitwig, Reaper', file: 'Machai.clap', folder: '~/Library/Audio/Plug-Ins/CLAP',
+    last: 'Restart your DAW or rescan plugins in its settings. Machai shows up with your instruments.',
+  },
+];
+---
+<Base title="Machai" description="Machai, a free wavetable synth for macOS: AU, VST3 and CLAP.">
+  <div class="rule-top" style={`--a:${p.colors![0]};--b:${p.colors![1]}`}>
+    <div class="head">
+      <a href="/plugins" class="mono muted num">01</a>
+      <h1 class="display giant">Machai</h1>
+      <div class="meta">
+        <span class="kind"><span class="dots" aria-hidden="true"><span style="background:var(--a)"></span><span style="background:var(--b)"></span></span>{p.kind}</span>
+        <span class="mono small">v{p.version} · released [RELEASE DATE]</span>
+      </div>
+      <div class="get">
+        <a class="btn btn-accent" href={p.download!.url} download>
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8M4.5 6.5 8 10l3.5-3.5M3 13h10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          Download for macOS
+        </a>
+        <span class="mono small muted">{p.download!.file} · {p.download!.size}</span>
+      </div>
+    </div>
+    <img src={p.screenshot} alt="The Machai editor in the Machai theme" width="2400" height="1320" class="shot" />
+  </div>
+
+  <section class="section rule split">
+    <h2 class="side display h-md">What's in it</h2>
+    <div class="body two">
+      <div class="soft text">
+        <p><strong>Three oscillators</strong> play from six wavetables, each with up to 16 unison voices, detune, blend, stereo width and warp.</p>
+        <p><strong>The filter</strong> has six modes (low-pass, high-pass, band-pass and notch) with resonance, drive and key tracking. You choose which oscillators go through it.</p>
+        <p><strong>Three envelopes and four LFOs</strong> drive a 16-slot mod matrix: 17 sources, including velocity, mod wheel and four macros, to 27 destinations.</p>
+        <p><strong>Effects</strong> (distortion, chorus, EQ, compressor, delay and reverb) chain on a main channel and two buses. Up to 32 voices, with glide.</p>
+      </div>
+      <dl>
+        <dt>Requires</dt><dd>macOS 11 or later, Apple silicon</dd>
+        <dt>Formats</dt><dd>{p.formats!.join(', ')}</dd>
+        <dt>Windows</dt><dd>Planned</dd>
+        <dt>Sounds</dt><dd><a href="/library">Library</a></dd>
+        <dt>Themes</dt><dd><a href="/themes">Machai built in, more to download</a></dd>
+        <dt>Price</dt><dd>Free</dd>
+      </dl>
+    </div>
+  </section>
+
+  <section id="install" class="section rule split">
+    <h2 class="side display h-md">Installing</h2>
+    <div class="body install">
+      <p class="soft">The download has all three formats. Use the one your DAW loads.</p>
+      <div role="tablist" aria-label="Plugin format" class="tabs">
+        {formats.map((f, i) => (
+          <button type="button" role="tab" class="pill" id={`tab-${f.id}`} aria-controls={`panel-${f.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>
+            {f.name} <span class="muted">· {f.daws}</span>
+          </button>
+        ))}
+      </div>
+      {formats.map((f, i) => (
+        <ol role="tabpanel" id={`panel-${f.id}`} aria-labelledby={`tab-${f.id}`} hidden={i !== 0} class="soft steps">
+          <li>Unzip the download and find <code>{f.file}</code>.</li>
+          <li>Copy it to <code>{f.folder}</code>. In Finder, Shift-Command-G opens a path.</li>
+          <li>{f.last}</li>
+        </ol>
+      ))}
+    </div>
+  </section>
+
+  <section class="section rule split page-end">
+    <h2 class="side display h-md">Changes</h2>
+    <div class="body">
+      <div class="change"><span class="mono">0.1.0</span><span class="mono small muted">[RELEASE DATE]</span><span class="soft">First release: AU, VST3 and CLAP for macOS.</span></div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+  const select = (tab: HTMLButtonElement) => {
+    for (const t of tabs) {
+      const on = t === tab;
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')!)!.hidden = !on;
+    }
+  };
+  tabs.forEach((tab, i) => {
+    tab.addEventListener('click', () => select(tab));
+    tab.addEventListener('keydown', (e) => {
+      const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (!d) return;
+      const next = tabs[(i + d + tabs.length) % tabs.length];
+      select(next);
+      next.focus();
+    });
+  });
+</script>
+
+<style>
+  .rule-top { border-top: 2px solid var(--text); }
+  .head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 28px; padding: 22px 0 18px; }
+  .num { width: 40px; font-size: 14px; text-decoration: none; }
+  .meta { display: flex; flex-direction: column; gap: 4px; font-size: 15px; color: var(--muted); padding-bottom: 8px; }
+  .kind { display: flex; align-items: center; gap: 8px; color: var(--text); }
+  .small { font-size: 13px; }
+  .get { margin-left: auto; align-self: center; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+  .shot { border-radius: var(--radius); }
+  .two { display: flex; flex-wrap: wrap; gap: 32px 48px; }
+  .text { flex: 2 1 420px; max-width: 620px; }
+  .text p { margin: 0 0 14px; }
+  .text strong { color: var(--text); font-weight: 600; }
+  dl { flex: 1 1 200px; margin: 0; }
+  dt { color: var(--muted); font-size: 14px; }
+  dd { margin: 0 0 14px; }
+  .install { max-width: 760px; }
+  .install > p { margin: 0 0 18px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 18px; }
+  .tabs .muted { font-weight: 400; }
+  .steps { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; }
+  .change { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 24px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+  .change .mono:first-child { width: 60px; }
+</style>
