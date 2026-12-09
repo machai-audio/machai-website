@@ -82,8 +82,9 @@ const machai = plugins.find((p) => p.id === 'machai')!;
       {plugins.map((p) => (
         <li class="swatch">
           <a href={p.status === 'released' ? `/plugins/${p.id}` : '/plugins'} draggable="false">
-            <span class="pill" style={p.colors ? `--a:${p.colors[0]};--b:${p.colors[1]}` : ''} classList={{ empty: !p.colors }}></span>
-            <span class="swatch-name">{p.name}</span>
+            <span class="pill" style={p.colors ? `--a:${p.colors[0]};--b:${p.colors[1]}` : ''} classList={{ empty: !p.colors }}>
+              <span class="swatch-name">{p.name}</span>
+            </span>
           </a>
         </li>
       ))}
@@ -181,11 +182,12 @@ const machai = plugins.find((p) => p.id === 'machai')!;
   .swatches::-webkit-scrollbar { display: none; }
   .swatches.dragging { cursor: grabbing; scroll-snap-type: none; }
   .swatch { flex: none; scroll-snap-align: start; }
-  .swatch a { display: flex; align-items: flex-end; gap: 8px; text-decoration: none; color: var(--muted); }
-  .swatch a:hover { color: var(--text); }
-  .pill { display: block; width: 44px; height: 180px; border-radius: var(--radius); background: linear-gradient(135deg, var(--a) 0 50%, var(--b) 50% 100%); }
+  .swatch a { display: block; text-decoration: none; }
+  .pill { display: flex; align-items: flex-end; justify-content: center; box-sizing: border-box; width: 52px; height: 200px; padding: 12px 0; border-radius: var(--radius); background: linear-gradient(135deg, var(--a) 0 50%, var(--b) 50% 100%); transition: transform 0.15s; }
+  .swatch a:hover .pill { transform: translateY(-3px); }
   .pill.empty { background: none; border: 1px dashed var(--border-strong); }
-  .swatch-name { writing-mode: vertical-rl; transform: rotate(180deg); font-size: 13px; font-weight: 500; white-space: nowrap; }
+  .swatch-name { writing-mode: vertical-rl; transform: rotate(180deg); font-size: 15px; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; color: var(--bg); }
+  .pill.empty .swatch-name { color: var(--muted); }
 
   .way { margin-bottom: 16px; }
   .byo { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); border-top: 1px solid var(--border); }
