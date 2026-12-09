@@ -139,11 +139,6 @@ const machai = plugins.find((p) => p.id === 'machai')!;
       if (!dragging) return;
       dragging = false; strip.classList.remove('dragging');
     });
-    // Fade the right edge only while there's more to see, so the last pill shows in full.
-    const edge = () => strip.classList.toggle('at-end', strip.scrollLeft + strip.clientWidth >= strip.scrollWidth - 2);
-    strip.addEventListener('scroll', edge, { passive: true });
-    window.addEventListener('resize', edge);
-    edge();
     // A drag shouldn't also follow the link it started on.
     strip.addEventListener('click', (e) => { if (moved) { e.preventDefault(); moved = false; } }, true);
   }
@@ -183,9 +178,10 @@ const machai = plugins.find((p) => p.id === 'machai')!;
   .identity-text { flex: 1 1 420px; max-width: 560px; }
   .identity-text h2 { margin-bottom: 16px; }
   .identity-text p { margin: 0; font-size: 17px; }
-  .swatches { flex: 1 1 360px; min-width: 0; list-style: none; margin: 0; padding: 0 0 4px; display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; cursor: grab; user-select: none; -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); }
+  .swatches { flex: 1 1 360px; min-width: 0; list-style: none; margin: 0; padding: 0 0 4px; display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; cursor: grab; user-select: none; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 64px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 64px), transparent); }
   .swatches::-webkit-scrollbar { display: none; }
-  .swatches.at-end { -webkit-mask-image: none; mask-image: none; }
+  /* Room after the last pill, as wide as the fade, so it can scroll fully out of it. */
+  .swatches::after { content: ''; flex: none; width: 50px; }
   .swatches.dragging { cursor: grabbing; scroll-snap-type: none; }
   .swatch { flex: none; scroll-snap-align: start; }
   .swatch a { display: block; text-decoration: none; }
