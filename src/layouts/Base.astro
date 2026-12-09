@@ -57,6 +57,8 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path === href
       <div class="wrap footer-inner">
         <span>Made by Samuel Roach</span>
         <span>machai.samuel-roach.com</span>
+        <a href="/licence">Licence</a>
+        <a href="mailto:me@samuel-roach.com">Report a bug</a>
       </div>
     </footer>
   </body>
@@ -72,5 +74,7 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path === href
   nav a:hover, nav a[aria-current='page'] { color: var(--text); }
   main { padding-top: 32px; }
   footer { border-top: 1px solid var(--border); }
+  .footer-inner a { color: inherit; }
+  .footer-inner a:hover { color: var(--text); }
   .footer-inner { display: flex; flex-wrap: wrap; gap: 8px 24px; padding-top: 20px; padding-bottom: 32px; font-size: 13px; color: var(--muted); }
 </style>
