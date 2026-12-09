@@ -95,6 +95,30 @@ export const plugins: Plugin[] = [
     status: 'planned',
     summary: 'A compressor with the same interface as Machai.',
   },
+  {
+    id: 'gate',
+    name: 'Gate',
+    byMachai: true,
+    kind: 'Effect',
+    status: 'planned',
+    summary: 'A noise gate with the same interface as Machai.',
+  },
+  {
+    id: 'drive',
+    name: 'Drive',
+    byMachai: true,
+    kind: 'Effect',
+    status: 'planned',
+    summary: 'A drive and saturation effect with the same interface as Machai.',
+  },
+  {
+    id: 'gain',
+    name: 'Gain',
+    byMachai: true,
+    kind: 'Effect',
+    status: 'planned',
+    summary: 'A gain utility with the same interface as Machai.',
+  },
 ];
 
 export const statusLabel: Record<PluginStatus, string> = {
