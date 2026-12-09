@@ -44,8 +44,8 @@ export const plugins: Plugin[] = [
     name: 'Sidechain',
     byMachai: true,
     kind: 'Effect',
-    status: 'in-progress',
-    summary: 'A sidechain and ducking effect with the same interface as Machai. Its colours are still to be chosen.',
+    status: 'planned',
+    summary: 'A sidechain and ducking effect with the same interface as Machai.',
   },
   {
     id: 'eq',
