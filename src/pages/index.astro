@@ -78,11 +78,16 @@ const machai = plugins.find((p) => p.id === 'machai')!;
       <h2 class="display h-md">Instantly identifiable</h2>
       <p class="muted">Every Machai plugin shares the same calm greys and layout, then makes them its own with a pair of colours. In a busy session you know which window is which before you read a word. {machai.name}'s are lime and aqua.</p>
     </div>
-    <div class="swatches" aria-hidden="true">
-      {plugins.flatMap((p) => (p.colors ? p.colors : [null, null]).slice(0, p.colors ? 2 : 1)).map((c) =>
-        c ? <span style={`background:${c}`}></span> : <span class="empty"></span>
-      )}
-    </div>
+    <ul class="swatches" id="swatches" aria-label="Each plugin's colours">
+      {plugins.map((p) => (
+        <li class="swatch">
+          <a href={p.status === 'released' ? `/plugins/${p.id}` : '/plugins'} draggable="false">
+            <span class="pill" style={p.colors ? `--a:${p.colors[0]};--b:${p.colors[1]}` : ''} classList={{ empty: !p.colors }}></span>
+            <span class="swatch-name">{p.name}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
   </section>
 
   <section class="section rule">
@@ -113,6 +118,29 @@ const machai = plugins.find((p) => p.id === 'machai')!;
       track?.scrollBy({ left: Number(button.dataset.scroll) * step, behavior: 'smooth' });
     });
   });
+
+  // Drag the colour strip sideways with a mouse; touch and trackpads scroll it natively.
+  const strip = document.getElementById('swatches');
+  if (strip) {
+    let startX = 0, startLeft = 0, dragging = false, moved = false;
+    strip.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      dragging = true; moved = false; startX = e.clientX; startLeft = strip.scrollLeft;
+      strip.classList.add('dragging');
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - startX;
+      if (Math.abs(dx) > 4) moved = true;
+      strip.scrollLeft = startLeft - dx;
+    });
+    window.addEventListener('pointerup', () => {
+      if (!dragging) return;
+      dragging = false; strip.classList.remove('dragging');
+    });
+    // A drag shouldn't also follow the link it started on.
+    strip.addEventListener('click', (e) => { if (moved) { e.preventDefault(); moved = false; } }, true);
+  }
 </script>
 
 <style>
@@ -149,9 +177,15 @@ const machai = plugins.find((p) => p.id === 'machai')!;
   .identity-text { flex: 1 1 420px; max-width: 560px; }
   .identity-text h2 { margin-bottom: 16px; }
   .identity-text p { margin: 0; font-size: 17px; }
-  .swatches { flex: 1 1 360px; display: flex; gap: 10px; }
-  .swatches span { flex: 1; height: 160px; border-radius: var(--radius); }
-  .swatches .empty { border: 1px dashed var(--border-strong); }
+  .swatches { flex: 1 1 360px; min-width: 0; list-style: none; margin: 0; padding: 0 0 4px; display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; cursor: grab; user-select: none; -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); }
+  .swatches::-webkit-scrollbar { display: none; }
+  .swatches.dragging { cursor: grabbing; scroll-snap-type: none; }
+  .swatch { flex: none; scroll-snap-align: start; }
+  .swatch a { display: flex; align-items: flex-end; gap: 8px; text-decoration: none; color: var(--muted); }
+  .swatch a:hover { color: var(--text); }
+  .pill { display: block; width: 44px; height: 180px; border-radius: var(--radius); background: linear-gradient(135deg, var(--a) 0 50%, var(--b) 50% 100%); }
+  .pill.empty { background: none; border: 1px dashed var(--border-strong); }
+  .swatch-name { writing-mode: vertical-rl; transform: rotate(180deg); font-size: 13px; font-weight: 500; white-space: nowrap; }
 
   .way { margin-bottom: 16px; }
   .byo { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); border-top: 1px solid var(--border); }
