@@ -55,6 +55,38 @@ export const plugins: Plugin[] = [
     status: 'planned',
     summary: 'An equaliser with the same interface as Machai. Planned, after Sidechain.',
   },
+  {
+    id: 'granular',
+    name: 'Granular',
+    byMachai: true,
+    kind: 'Granular synth',
+    status: 'planned',
+    summary: 'A granular synth with the same interface as Machai: play sounds back as clouds of tiny grains.',
+  },
+  {
+    id: 'delay',
+    name: 'Delay',
+    byMachai: true,
+    kind: 'Effect',
+    status: 'planned',
+    summary: 'A delay with the same interface as Machai.',
+  },
+  {
+    id: 'chorus',
+    name: 'Chorus',
+    byMachai: true,
+    kind: 'Effect',
+    status: 'planned',
+    summary: 'A chorus with the same interface as Machai.',
+  },
+  {
+    id: 'reverb',
+    name: 'Reverb',
+    byMachai: true,
+    kind: 'Effect',
+    status: 'planned',
+    summary: 'A reverb with the same interface as Machai.',
+  },
 ];
 
 export const statusLabel: Record<PluginStatus, string> = {
