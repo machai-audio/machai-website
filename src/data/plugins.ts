@@ -31,7 +31,7 @@ export const plugins: Plugin[] = [
     status: 'released',
     colors: ['#c6f05a', '#62d2ff'],
     summary:
-      'Three wavetable oscillators, a filter, three envelopes, four LFOs, a 16-slot mod matrix and six effects, on one screen.',
+      'Three wavetable oscillators, a filter, three envelopes, four LFOs, a 16-slot mod matrix and nine effects, on one screen.',
     version: '0.1.0',
     formats: ['AU', 'VST3', 'CLAP'],
     // TODO: point at the hosted release once downloads are set up.
@@ -128,6 +128,42 @@ export const plugins: Plugin[] = [
     kind: 'Effect',
     status: 'planned',
     summary: 'A gain utility with the same interface as Machai.',
+  },
+  {
+    id: 'phaser',
+    colors: ['#ff6ac1', '#7a8cff'],
+    name: 'Phaser',
+    byMachai: true,
+    kind: 'Effect',
+    status: 'planned',
+    summary: 'A phaser with the same interface as Machai.',
+  },
+  {
+    id: 'flanger',
+    colors: ['#8bd450', '#ff9e7a'],
+    name: 'Flanger',
+    byMachai: true,
+    kind: 'Effect',
+    status: 'planned',
+    summary: 'A flanger with the same interface as Machai.',
+  },
+  {
+    id: 'drum-machine',
+    colors: ['#ffd23f', '#3a86ff'],
+    name: 'Drum Machine',
+    byMachai: true,
+    kind: 'Drum machine',
+    status: 'planned',
+    summary: 'A drum machine with the same interface as Machai: synthesised and sampled kits, and a step sequencer.',
+  },
+  {
+    id: 'tune',
+    colors: ['#3ddc97', '#f7a8ff'],
+    name: 'Tune',
+    byMachai: true,
+    kind: 'Pitch correction',
+    status: 'planned',
+    summary: 'Pitch correction for vocals with the same interface as Machai, from natural tuning to the hard, robotic effect.',
   },
 ];
 
