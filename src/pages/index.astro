@@ -183,7 +183,7 @@ const machai = plugins.find((p) => p.id === 'machai')!;
   .swatches.dragging { cursor: grabbing; scroll-snap-type: none; }
   .swatch { flex: none; scroll-snap-align: start; }
   .swatch a { display: block; text-decoration: none; }
-  .pill { display: flex; align-items: flex-end; justify-content: flex-start; box-sizing: border-box; width: 52px; height: 200px; padding: 8px 6px; border-radius: var(--radius); background: linear-gradient(135deg, var(--a) 0 50%, var(--b) 50% 100%); transition: transform 0.15s; }
+  .pill { display: flex; align-items: flex-end; justify-content: flex-end; box-sizing: border-box; width: 52px; height: 200px; padding: 8px 6px; border-radius: var(--radius); background: linear-gradient(135deg, var(--a) 0 50%, var(--b) 50% 100%); transition: transform 0.15s; }
   .swatch a:hover .pill { transform: translateY(-3px); }
   .pill.empty { background: none; border: 1px dashed var(--border-strong); }
   .swatch-name { writing-mode: vertical-rl; transform: rotate(180deg); font-size: 15px; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; line-height: 1; color: var(--bg); }
