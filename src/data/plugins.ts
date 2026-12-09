@@ -87,6 +87,14 @@ export const plugins: Plugin[] = [
     status: 'planned',
     summary: 'A reverb with the same interface as Machai.',
   },
+  {
+    id: 'compressor',
+    name: 'Compressor',
+    byMachai: true,
+    kind: 'Effect',
+    status: 'planned',
+    summary: 'A compressor with the same interface as Machai.',
+  },
 ];
 
 export const statusLabel: Record<PluginStatus, string> = {
