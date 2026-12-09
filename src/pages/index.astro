@@ -87,13 +87,13 @@ const machai = plugins.find((p) => p.id === 'machai')!;
 
   <section class="section rule">
     <h2 class="display h-lg way">Your plugin, your way.</h2>
+    <p class="closing soft">Plugins by Machai fit into your setup, not the other way round.</p>
     <ul class="byo">
       <li><strong>Bring your own sound</strong><p class="muted">Save sounds into your own folders, and add free libraries from the <a href="/library">Library</a>.</p></li>
       <li><strong>Bring your own theme</strong><p class="muted">Machai's own look is built in. Download more, or make your own. <a href="/themes">Themes</a></p></li>
       <li><strong>Bring your own effects chain</strong><p class="muted">Use the built-in effects, or switch them off and run your favourite plugins after it.</p></li>
       <li><strong>Bring your own DAW</strong><p class="muted">AU for Logic and GarageBand, VST3 and CLAP for Ableton, Cubase, FL Studio, Bitwig and Reaper.</p></li>
     </ul>
-    <p class="closing soft">Plugins by Machai fit into your setup, not the other way round.</p>
   </section>
 
   <section class="section rule split page-end">
@@ -153,12 +153,12 @@ const machai = plugins.find((p) => p.id === 'machai')!;
   .swatches span { flex: 1; height: 160px; border-radius: var(--radius); }
   .swatches .empty { border: 1px dashed var(--border-strong); }
 
-  .way { margin-bottom: 32px; }
+  .way { margin-bottom: 16px; }
   .byo { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); border-top: 1px solid var(--border); }
   .byo li { padding: 20px 24px 20px 0; border-bottom: 1px solid var(--border); }
   .byo strong { font-size: 20px; font-weight: 600; }
   .byo p { margin: 6px 0 0; font-size: 15px; }
-  .closing { margin: 24px 0 0; font-size: 18px; }
+  .closing { margin: 0 0 32px; font-size: 18px; }
 
   .log { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 24px; padding: 14px 0; border-bottom: 1px solid var(--border); }
   .log > :first-child { width: 120px; }
