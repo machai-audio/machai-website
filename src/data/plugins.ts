@@ -29,6 +29,8 @@ export interface Plugin {
   /** Detail page, for released plugins. */
   page?: string;
   screenshot?: string;
+  /** The screenshot's size in pixels. */
+  screenshotSize?: [number, number];
 }
 
 const declared: Plugin[] = [
@@ -44,6 +46,7 @@ const declared: Plugin[] = [
     formats: ['AU', 'VST3', 'CLAP'],
     page: '/plugins/machai',
     screenshot: '/images/plugins/machai/oscillators.png',
+    screenshotSize: [2400, 1408],
   },
   {
     id: 'phaser',
@@ -56,6 +59,7 @@ const declared: Plugin[] = [
     formats: ['AU', 'VST3', 'CLAP'],
     page: '/plugins/phaser',
     screenshot: '/images/plugins/phaser/editor.png',
+    screenshotSize: [1920, 1120],
   },
   {
     id: 'sidechain',
@@ -68,6 +72,7 @@ const declared: Plugin[] = [
     formats: ['AU', 'VST3', 'CLAP'],
     page: '/plugins/sidechain',
     screenshot: '/images/plugins/sidechain/editor.png',
+    screenshotSize: [1920, 1120],
   },
   {
     id: 'eq',
@@ -80,6 +85,7 @@ const declared: Plugin[] = [
     formats: ['AU', 'VST3', 'CLAP'],
     page: '/plugins/eq',
     screenshot: '/images/plugins/eq/editor.png',
+    screenshotSize: [1920, 1120],
   },
   {
     id: 'granular',

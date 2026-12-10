@@ -2,7 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import { plugins, statusLabel } from '../../data/plugins';
 
-// The first released plugin starts open.
+// The first plugin starts open; each one then opens and shuts on its own.
 const initial = plugins.findIndex((p) => p.status === 'released');
 ---
 <Base title="Plugins" description="Every Machai plugin: free instruments and effects for macOS.">
@@ -29,7 +29,7 @@ const initial = plugins.findIndex((p) => p.status === 'released');
           </h2>
           <div class="panel" id={`p-${p.id}`} role="region" aria-labelledby={`h-${p.id}`} inert={!open}>
             <div class="panel-inner">
-              {p.screenshot && <img src={p.screenshot} alt={`${p.name}, in its own theme`} width="2400" height="1320" />}
+              {p.screenshot && <img src={p.screenshot} alt={`${p.name}, in its own theme`} width={p.screenshotSize?.[0]} height={p.screenshotSize?.[1]} loading="lazy" decoding="async" />}
               <div class="panel-row">
                 <p class="muted">{p.summary} {p.page && <a href={p.page}>More about {p.name}</a>}</p>
                 {p.download && <a class="btn btn-accent" href={p.page}>Download, free</a>}
@@ -44,113 +44,17 @@ const initial = plugins.findIndex((p) => p.status === 'released');
 </Base>
 
 <script>
-  // One plugin open at a time. Clicking a header opens it and closes the others; scrolling a
-  // header up past the upper third of the window does the same. While panels animate, the
-  // page scrolls along so the header you're looking at stays put.
-  const entries = Array.from(document.querySelectorAll<HTMLElement>('[data-entry]'));
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const DURATION = 420;
-  let busy = false;
-
-  const header = (e: HTMLElement) => e.querySelector<HTMLButtonElement>('.head button')!;
-
-  function setOpen(target: HTMLElement | null, anchor: HTMLElement) {
-    const before = anchor.getBoundingClientRect().top;
-    for (const e of entries) {
-      const on = e === target;
-      e.classList.toggle('open', on);
-      header(e).setAttribute('aria-expanded', String(on));
-      e.querySelector<HTMLElement>('.panel')!.inert = !on;
-    }
-    const hold = () => {
-      const drift = anchor.getBoundingClientRect().top - before;
-      if (Math.abs(drift) >= 1) window.scrollBy(0, drift);
-    };
-    if (reduced) {
-      hold();
-      last = tops();
-      return;
-    }
-    busy = true;
-    const start = performance.now();
-    const tick = (now: number) => {
-      hold();
-      if (now - start < DURATION + 60) requestAnimationFrame(tick);
-      else {
-        busy = false;
-        last = tops();
-      }
-    };
-    requestAnimationFrame(tick);
-  }
-
-  for (const e of entries) {
-    header(e).addEventListener('click', () => {
-      setOpen(e.classList.contains('open') ? null : e, e);
+  // Each plugin opens and shuts on its own: click its header.
+  for (const entry of document.querySelectorAll<HTMLElement>('[data-entry]')) {
+    const button = entry.querySelector<HTMLButtonElement>('.head button')!;
+    const panel = entry.querySelector<HTMLElement>('.panel')!;
+    button.addEventListener('click', () => {
+      const open = !entry.classList.contains('open');
+      entry.classList.toggle('open', open);
+      button.setAttribute('aria-expanded', String(open));
+      panel.inert = !open;
     });
   }
-
-  // Open a plugin when its header crosses a line 60% of the way down the window: scrolling
-  // down opens the one whose header crossed, scrolling back up opens the one above it.
-  // Only crossings count, so collapsed headers sitting above the line never fight over it.
-  const tops = () => entries.map((e) => e.getBoundingClientRect().top);
-  let last = tops();
-  let queued = false;
-  addEventListener(
-    'scroll',
-    () => {
-      if (queued) return;
-      queued = true;
-      requestAnimationFrame(() => {
-        queued = false;
-        const now = tops();
-        if (busy) return void (last = now);
-        const line = innerHeight * 0.6;
-        let target: HTMLElement | undefined;
-        now.forEach((top, i) => {
-          if (last[i] > line && top <= line) target = entries[i];
-          else if (last[i] <= line && top > line && i > 0 && !target) target = entries[i - 1];
-        });
-        last = now;
-        if (target && !target.classList.contains('open')) setOpen(target, target);
-      });
-    },
-    { passive: true },
-  );
-
-  // Once panels collapse the page can be too short to scroll, so scrolling against the top
-  // or bottom edge steps to the previous or next plugin: one step per gesture.
-  let lastGesture = 0;
-  function step(dir: 1 | -1, now: number) {
-    const fresh = now - lastGesture > 250;
-    lastGesture = now;
-    if (!fresh || busy) return;
-    const i = entries.findIndex((e) => e.classList.contains('open'));
-    const next = entries[i < 0 ? (dir > 0 ? 0 : entries.length - 1) : i + dir];
-    if (next) setOpen(next, next);
-  }
-  const atTop = () => scrollY <= 0;
-  const atBottom = () => scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
-  addEventListener(
-    'wheel',
-    (e) => {
-      if (e.deltaY < -2 && atTop()) step(-1, e.timeStamp);
-      else if (e.deltaY > 2 && atBottom()) step(1, e.timeStamp);
-      else lastGesture = e.timeStamp;
-    },
-    { passive: true },
-  );
-  let touchY = 0;
-  addEventListener('touchstart', (e) => { touchY = e.touches[0].clientY; lastGesture = 0; }, { passive: true });
-  addEventListener(
-    'touchmove',
-    (e) => {
-      const dy = touchY - e.touches[0].clientY;
-      if (dy < -40 && atTop()) step(-1, e.timeStamp);
-      else if (dy > 40 && atBottom()) step(1, e.timeStamp);
-    },
-    { passive: true },
-  );
 </script>
 
 <style>
@@ -168,6 +72,7 @@ const initial = plugins.findIndex((p) => p.status === 'released');
   .out .name { font-size: clamp(56px, 9vw, 120px); letter-spacing: -0.04em; }
   .entry:not(.out) .head button:hover .name, .entry:not(.out).open .name { color: var(--text-soft); }
   .by { font-weight: 400; }
+  .out .by { font-size: 0.4em; letter-spacing: 0; color: var(--muted); margin-left: 0.2em; }
   .meta { display: flex; flex-direction: column; gap: 4px; font-size: 15px; color: var(--muted); }
   .kind { display: flex; align-items: center; gap: 8px; color: var(--text-soft); }
   .small { font-size: 13px; }
@@ -183,7 +88,7 @@ const initial = plugins.findIndex((p) => p.status === 'released');
   .panel img { border-radius: var(--radius); margin-bottom: 18px; }
   .panel-row { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 32px; margin-left: 68px; }
   .panel-row p { flex: 1 1 420px; max-width: 640px; margin: 0; }
-  .foot { margin: 16px 0 max(104px, 30vh) 68px; max-width: 640px; font-size: 15px; }
+  .foot { margin: 16px 0 104px 68px; max-width: 640px; font-size: 15px; }
   @media (max-width: 640px) { .panel-row, .foot { margin-left: 0; } }
   @media (prefers-reduced-motion: reduce) { .panel, .panel-inner, .chevron { transition: none; } }
 </style>
