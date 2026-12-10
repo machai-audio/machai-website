@@ -20,6 +20,7 @@ const formats = [
 ];
 ---
 <Base title="Machai" description="Machai, a free wavetable synth for macOS: AU, VST3 and CLAP.">
+  <div style={`--accent:${p.colors![0]}`}>
   <div class="rule-top" style={`--a:${p.colors![0]};--b:${p.colors![1]}`}>
     <div class="head">
       <a href="/plugins" class="mono muted num">01</a>
@@ -94,6 +95,7 @@ const formats = [
       {!p.releases?.length && <div class="change"><span class="mono">0.1.0</span><span class="mono small muted">soon</span><span class="soft">First release: AU, VST3 and CLAP for macOS.</span></div>}
     </div>
   </section>
+  </div>
 </Base>
 
 <script>

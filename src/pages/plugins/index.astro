@@ -10,7 +10,7 @@ const initial = plugins.findIndex((p) => p.status === 'released');
     {plugins.map((p, i) => {
       const open = i === initial;
       return (
-        <section class:list={['entry', { out: p.status === 'released', open }]} data-entry>
+        <section class:list={['entry', { out: p.status === 'released', open }]} style={p.colors && `--accent:${p.colors[0]}`} data-entry>
           <h2 class="head">
             <button type="button" id={`h-${p.id}`} aria-expanded={open ? 'true' : 'false'} aria-controls={`p-${p.id}`}>
               <span class="mono muted num">{String(i + 1).padStart(2, '0')}</span>
