@@ -35,4 +35,4 @@ export const libraries: Library[] = Object.entries(metas)
   })
   .sort((a, b) => a.name.localeCompare(b.name));
 
-export const LIBRARY_REPO = 'https://github.com/Samuel-Roach/machai-library';
+export const LIBRARY_REPO = 'https://github.com/machai-audio/machai-library';

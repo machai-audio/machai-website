@@ -57,4 +57,4 @@ export const themes: Theme[] = Object.entries(files)
   })
   .sort((a, b) => Number(b.builtIn) - Number(a.builtIn) || a.name.localeCompare(b.name));
 
-export const THEMES_REPO = 'https://github.com/Samuel-Roach/machai-themes';
+export const THEMES_REPO = 'https://github.com/machai-audio/machai-themes';

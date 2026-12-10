@@ -6,13 +6,13 @@ and libraries.
 
 Themes and sound libraries live in their own repositories, pulled in as submodules:
 
-- `themes/`: [machai-themes](https://github.com/Samuel-Roach/machai-themes)
-- `library/`: [machai-library](https://github.com/Samuel-Roach/machai-library)
+- `themes/`: [machai-themes](https://github.com/machai-audio/machai-themes)
+- `library/`: [machai-library](https://github.com/machai-audio/machai-library)
 
 ## Working on it
 
 ```sh
-git clone --recurse-submodules https://github.com/Samuel-Roach/machai-website.git
+git clone --recurse-submodules https://github.com/machai-audio/machai-website.git
 cd machai-website
 npm install
 npm run dev

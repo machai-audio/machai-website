@@ -1,6 +1,6 @@
 [submodule "themes"]
 	path = themes
-	url = https://github.com/Samuel-Roach/machai-themes.git
+	url = https://github.com/machai-audio/machai-themes.git
 [submodule "library"]
 	path = library
-	url = https://github.com/Samuel-Roach/machai-library.git
+	url = https://github.com/machai-audio/machai-library.git
