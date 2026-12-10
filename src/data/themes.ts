@@ -12,10 +12,15 @@ interface ThemeFile {
 
 const files = import.meta.glob<ThemeFile>('../../themes/themes/*.json', { eager: true, import: 'default' });
 const raw = import.meta.glob<string>('../../themes/themes/*.json', { eager: true, query: '?raw', import: 'default' });
+// The effects' own themes, built into every plugin but not in the marketplace repository.
+const builtInFiles = import.meta.glob<ThemeFile>('./builtin-themes/*.json', { eager: true, import: 'default' });
+const builtInRaw = import.meta.glob<string>('./builtin-themes/*.json', { eager: true, query: '?raw', import: 'default' });
 const previewUrls = import.meta.glob<string>('../../themes/previews/*/*.jpg', { eager: true, query: '?url', import: 'default' });
 
 /** Themes the plugins ship with, shown as built in rather than as a download. */
-const BUILT_IN = new Set(['machai']);
+const BUILT_IN = new Set(['machai', 'phaser', 'sidechain', 'eq']);
+/** Built-in themes come first, in the suite's order. */
+const BUILT_IN_ORDER = ['machai', 'eq', 'sidechain', 'phaser'];
 
 export interface Theme {
   id: string;
@@ -40,7 +45,7 @@ function previewsFor(id: string): Record<string, string> {
   return out;
 }
 
-export const themes: Theme[] = Object.entries(files)
+export const themes: Theme[] = [...Object.entries(files), ...Object.entries(builtInFiles)]
   .map(([path, file]) => {
     const id = path.split('/').pop()!.replace(/\.json$/, '');
     return {
@@ -51,10 +56,15 @@ export const themes: Theme[] = Object.entries(files)
       builtIn: BUILT_IN.has(id),
       author: file.author,
       basedOn: file.basedOn,
-      json: raw[path],
+      json: raw[path] ?? builtInRaw[path],
       previews: previewsFor(id),
     };
   })
-  .sort((a, b) => Number(b.builtIn) - Number(a.builtIn) || a.name.localeCompare(b.name));
+  .sort(
+    (a, b) =>
+      Number(b.builtIn) - Number(a.builtIn) ||
+      BUILT_IN_ORDER.indexOf(a.id) - BUILT_IN_ORDER.indexOf(b.id) ||
+      a.name.localeCompare(b.name),
+  );
 
 export const THEMES_REPO = 'https://github.com/machai-audio/machai-themes';

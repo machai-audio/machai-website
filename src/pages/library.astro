@@ -5,12 +5,26 @@ import { plugins } from '../data/plugins';
 
 const nameOf = (id: string) => plugins.find((p) => p.id === id)?.name ?? id;
 const colorOf = (id: string) => plugins.find((p) => p.id === id)?.colors?.[0];
+// One filter per plugin that has a library, in the suite's order.
+const filters = plugins.filter((p) => libraries.some((l) => l.plugins.includes(p.id)));
 ---
 <Base title="Library" description="Free sound libraries for every Machai plugin.">
   <section class="rule head">
     <h1 class="display giant">Library</h1>
     <p class="muted">Free sound libraries for Machai plugins. Each library installs from inside the plugin and shows up as a folder in its sound browser.</p>
   </section>
+
+  {filters.length > 1 && (
+    <div class="group" role="group" aria-label="Show libraries for">
+      <button type="button" class="pill" data-for="all" aria-pressed="true">All</button>
+      {filters.map((p) => (
+        <button type="button" class="pill" data-for={p.id} aria-pressed="false">
+          {p.colors && <span class="dots" aria-hidden="true">{p.colors.map((c) => <span style={`background:${c}`}></span>)}</span>}
+          {p.name}
+        </button>
+      ))}
+    </div>
+  )}
 
   <section class="list" aria-label="Libraries">
     {libraries.length === 0 ? (
@@ -20,7 +34,7 @@ const colorOf = (id: string) => plugins.find((p) => p.id === id)?.colors?.[0];
       </div>
     ) : (
       libraries.map((lib, i) => (
-        <div class="row">
+        <div class="row" data-plugins={lib.plugins.join(' ')}>
           <span class="mono muted num">{String(i + 1).padStart(2, '0')}</span>
           <div class="what">
             <div class="lib-name">{lib.name}</div>
@@ -53,15 +67,35 @@ const colorOf = (id: string) => plugins.find((p) => p.id === id)?.colors?.[0];
   </section>
 </Base>
 
+<script>
+  // Show only the libraries for the chosen plugin.
+  const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-for]'));
+  const rows = Array.from(document.querySelectorAll<HTMLElement>('.row[data-plugins]'));
+  buttons.forEach((button) =>
+    button.addEventListener('click', () => {
+      const id = button.dataset.for!;
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+      for (const row of rows) row.hidden = id !== 'all' && !row.dataset.plugins!.split(' ').includes(id);
+      // Number the libraries left showing from 01.
+      rows.filter((r) => !r.hidden).forEach((r, i) => (r.querySelector('.num')!.textContent = String(i + 1).padStart(2, '0')));
+    }),
+  );
+</script>
+
 <style>
   .head { display: flex; flex-wrap: wrap; gap: 24px 48px; align-items: flex-end; }
   .head p { flex: 1 1 360px; max-width: 520px; margin: 0 0 8px; }
-  .list { margin-top: 56px; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 48px; }
+  .pill { display: inline-flex; align-items: center; gap: 8px; }
+  .list { margin-top: 20px; border-top: 1px solid var(--border); }
+  .empty { border-bottom: 1px solid var(--border); }
   .empty { padding: 32px 0 32px 68px; }
   .empty p { margin: 0 0 6px; }
   .small { font-size: 13px; }
   .row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 28px; padding: 20px 0; }
-  .row + .row { border-top: 1px solid var(--border); }
+  /* Each row draws the line under it, so filtering never doubles a line. */
+  .row { border-bottom: 1px solid var(--border); }
+  .row[hidden] { display: none; }
   .num { width: 40px; font-size: 14px; }
   .what { flex: 1 1 360px; }
   .lib-name { font-size: clamp(28px, 3.5vw, 44px); line-height: 1.05; font-weight: 600; letter-spacing: -0.02em; }
