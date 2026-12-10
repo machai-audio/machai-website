@@ -38,7 +38,7 @@ const pageOf = (id: string) => plugins.find((p) => p.id === id)?.page;
         p.status === 'released' && p.colors ? (
           <li class="tile tile-out" style={`--a:${p.colors[0]};--b:${p.colors[1]}`}>
             <a href={p.page}>
-              <span class="mono small">{String(i + 1).padStart(2, '0')} · {p.kind.toLowerCase()}</span>
+              <span class="mono small">{p.number} · {p.kind.toLowerCase()}</span>
               <span>
                 <span class="tile-name">{p.name}</span>
                 <span class="tile-meta">{p.version ? `Out now, v${p.version} · Download, free →` : 'Coming soon →'}</span>
@@ -47,7 +47,7 @@ const pageOf = (id: string) => plugins.find((p) => p.id === id)?.page;
           </li>
         ) : (
           <li class="tile tile-soon">
-            <span class="mono small">{String(i + 1).padStart(2, '0')} · {p.kind.toLowerCase()}</span>
+            <span class="mono small">{p.number} · {p.kind.toLowerCase()}</span>
             <span>
               <span class="tile-name">{p.name}</span>
               <span class="small">{statusLabel[p.status][0].toUpperCase() + statusLabel[p.status].slice(1)}.{p.colors ? '' : ' Colours to come.'}</span>

@@ -11,7 +11,7 @@ export function getStaticPaths() {
 const { id } = Astro.params;
 const p = plugins.find((x) => x.id === id)!;
 const e = effects[id!];
-const number = String(plugins.indexOf(p) + 1).padStart(2, '0');
+const number = p.number;
 const fullName = `${p.name} by Machai`;
 const formats = [
   { id: 'au', name: 'AU', daws: 'Logic, GarageBand', last: e.logic },

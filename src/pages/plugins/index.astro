@@ -1,6 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { plugins, statusLabel } from '../../data/plugins';
+import { plugins, sections, statusLabel } from '../../data/plugins';
 
 // The first plugin starts open; each one then opens and shuts on its own.
 const initial = plugins.findIndex((p) => p.status === 'released');
@@ -9,11 +9,20 @@ const initial = plugins.findIndex((p) => p.status === 'released');
   <div class="list" id="plugins">
     {plugins.map((p, i) => {
       const open = i === initial;
+      // A family's heading goes above its first plugin.
+      const family = plugins[i - 1]?.section !== p.section ? sections.find((x) => x.id === p.section) : undefined;
       return (
+        <>
+        {family && (
+          <div class="family">
+            <span class="mono muted num">{String(family.first).padStart(2, '0')}–{String(family.first + 8).padStart(2, '0')}</span>
+            <span class="mono small">{family.name}</span>
+          </div>
+        )}
         <section class:list={['entry', { out: p.status === 'released', open }]} style={p.colors && `--accent:${p.colors[0]}`} data-entry>
           <h2 class="head">
             <button type="button" id={`h-${p.id}`} aria-expanded={open ? 'true' : 'false'} aria-controls={`p-${p.id}`}>
-              <span class="mono muted num">{String(i + 1).padStart(2, '0')}</span>
+              <span class="mono muted num">{p.number}</span>
               <span class="name">{p.name}{p.byMachai && <span class="by"> by Machai</span>}</span>
               <span class="meta">
                 <span class="kind">
@@ -37,10 +46,26 @@ const initial = plugins.findIndex((p) => p.status === 'released');
             </div>
           </div>
         </section>
+        </>
       );
     })}
   </div>
   <p class="foot muted">Every plugin shares the same interface and has its own two colours. Sounds for them are in the <a href="/library">Library</a>.</p>
+
+  <section class="section rule split page-end" id="numbering">
+    <h2 class="side display h-md">How they’re numbered</h2>
+    <div class="body">
+      <p class="soft intro">Every plugin keeps one number. The first digit is its family, in the order a sound passes through them on a channel: you start with an instrument, clean it up, colour it, then put it in a space. The second digit is its place in the family, so each family has room for nine and nothing gets renumbered when a new plugin arrives.</p>
+      <dl class="families">
+        {sections.map((x) => (
+          <div>
+            <dt><span class="mono">{String(x.first).padStart(2, '0')}–{String(x.first + 8).padStart(2, '0')}</span> {x.name}</dt>
+            <dd class="muted">{x.about} {plugins.filter((p) => p.section === x.id).map((p) => p.name).join(', ')}.</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
 </Base>
 
 <script>
@@ -59,6 +84,14 @@ const initial = plugins.findIndex((p) => p.status === 'released');
 
 <style>
   .list { border-bottom: 1px solid var(--border); }
+  .family { display: flex; align-items: baseline; gap: 28px; padding: 28px 0 6px; color: var(--muted); }
+  .family .num { width: 40px; flex: none; font-size: 12px; }
+  .family .small { font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; }
+  .intro { max-width: 680px; margin: 0 0 24px; }
+  .families { margin: 0; display: grid; gap: 14px; max-width: 760px; }
+  .families dt { font-weight: 600; }
+  .families dt .mono { display: inline-block; width: 64px; font-weight: 400; color: var(--muted); font-size: 13px; }
+  .families dd { margin: 2px 0 0 68px; }
   .entry { border-top: 1px solid var(--border); color: var(--faint); }
   .entry.out { border-top: 2px solid var(--text); color: var(--text); }
   .head { margin: 0; font: inherit; }
@@ -88,7 +121,7 @@ const initial = plugins.findIndex((p) => p.status === 'released');
   .panel img { border-radius: var(--radius); margin-bottom: 18px; }
   .panel-row { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 32px; margin-left: 68px; }
   .panel-row p { flex: 1 1 420px; max-width: 640px; margin: 0; }
-  .foot { margin: 16px 0 104px 68px; max-width: 640px; font-size: 15px; }
+  .foot { margin: 16px 0 72px 68px; max-width: 640px; font-size: 15px; }
   @media (max-width: 640px) { .panel-row, .foot { margin-left: 0; } }
   @media (prefers-reduced-motion: reduce) { .panel, .panel-inner, .chevron { transition: none; } }
 </style>
