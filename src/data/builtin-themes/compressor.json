@@ -1,0 +1,18 @@
+{
+  "name": "Compressor",
+  "author": "Machai",
+  "appearance": "dark",
+  "colors": {
+    "background": "#161618",
+    "panel": "#1e1e21",
+    "elevated": "#2c2c31",
+    "border": "#38383e",
+    "border.soft": "#26262a",
+    "text": "#ececef",
+    "text.muted": "#9d9da6",
+    "accent": "#ff8a3d",
+    "accent.soft": "#ff8a3d33",
+    "modulation": "#6fa8dc",
+    "meter": "#ff8a3d"
+  }
+}

@@ -90,4 +90,48 @@ export const effects: Record<string, Effect> = {
     logic: 'In Logic, choose Audio Units › Machai › Reverb in a channel’s Audio FX slot, or on a bus for a send with Mix at 100%.',
     libraries: [],
   },
+  compressor: {
+    description: 'Compressor by Machai, a free compressor with sidechain for macOS: AU, VST3 and CLAP.',
+    features: [
+      { lead: 'See what it takes:', text: 'the last few seconds of sound scroll past, what went in, what came out and the gain it took hanging from the top, with the threshold to drag over them.' },
+      { lead: 'The curve', text: 'shows the ratio and the soft knee, with a dot where your signal sits on it now. Drag the knee to move the threshold and the top to change the ratio.' },
+      { lead: 'Four characters:', text: 'Clean, Glue for a mix bus, Opto’s slow, smooth release, and Punch, which lets the hits through. Peak or RMS, and an automatic release that slows after long stretches.' },
+      { lead: 'A sidechain', text: 'with a low cut, so a kick or a bass doesn’t set it off on its own, stereo link, mix for parallel compression, and automatic makeup gain.' },
+    ],
+    logic: 'In Logic, choose Audio Units › Machai › Compressor in a channel’s Audio FX slot. To duck it from another track, choose that track in the Side Chain menu at the top of the plugin window.',
+    libraries: [],
+  },
+  limiter: {
+    description: 'Limiter by Machai, a free limiter with loudness metering for macOS: AU, VST3 and CLAP.',
+    features: [
+      { lead: 'Nothing passes the ceiling:', text: 'it looks ahead and brings the level down before each peak arrives, so a mix gets loud without clipping. True peak catches the peaks between samples too.' },
+      { lead: 'See what it takes off:', text: 'what goes in and what comes out, drawn as a waveform with the ceiling across it and the gain taken from the top.' },
+      { lead: 'Loudness for streaming:', text: 'integrated and short-term loudness in LUFS, true peak and range, measured as broadcasters and streaming services do, with the last 30 seconds against −14 LUFS.' },
+      { lead: 'Three characters,', text: 'Transparent, Punchy and Loud, with release, lookahead and stereo link to tune it.' },
+    ],
+    logic: 'In Logic, choose Audio Units › Machai › Limiter as the last plugin on the Stereo Out channel. Logic allows for its 10 ms of lookahead on its own.',
+    libraries: [],
+  },
+  flanger: {
+    description: 'Flanger by Machai, a free stereo flanger for macOS: AU, VST3 and CLAP.',
+    features: [
+      { lead: 'See the comb move:', text: 'the notches the flanger carves are drawn as they are now, sliding up and down as the delay sweeps.' },
+      { lead: 'Three modes:', text: 'Classic, Inverted for a hollower sweep, and Vibrato, the delayed sound alone, for a wobble in pitch.' },
+      { lead: 'Through zero', text: 'delays the dry sound too, so the sweep passes it and cancels completely: the tape flange of the old studio trick.' },
+      { lead: 'The LFO', text: 'runs free in Hz or in time with your song, in six shapes, with the right side up to half a cycle behind the left. Feedback goes through a tone control.' },
+    ],
+    logic: 'In Logic, choose Audio Units › Machai › Flanger in a channel’s Audio FX slot. Synced rates follow Logic’s tempo.',
+    libraries: [],
+  },
+  'trance-gate': {
+    description: 'Trance Gate by Machai, a free step gate and stutter effect for macOS: AU, VST3 and CLAP.',
+    features: [
+      { lead: 'Draw the pattern:', text: 'click a step to open it, drag it up or down for its level, or start from one of the ready-made patterns. Up to 32 steps, in time with your song.' },
+      { lead: 'Repeat any step:', text: 'click the marker above it to cut it into two, three or four, each replaying the start of the step as a stutter.' },
+      { lead: 'Shape the repeats:', text: 'fade each one quieter than the last, swing them between left and right, and bend them up or down in pitch for builds and fills.' },
+      { lead: 'The shape of each step', text: 'has an attack, a length and a release you drag on the graph, from hard chops to soft pumping, with swing and depth.' },
+    ],
+    logic: 'In Logic, choose Audio Units › Machai › Trance Gate in a channel’s Audio FX slot. The steps follow Logic’s tempo and lock to the bar while it plays.',
+    libraries: [],
+  },
 };

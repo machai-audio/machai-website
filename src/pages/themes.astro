@@ -163,7 +163,7 @@ const sizes = Object.fromEntries(previews.map((v) => [v.id, [v.width, v.height]]
   .group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
   .group .mono { margin-right: 6px; }
   .pill { display: inline-flex; align-items: center; gap: 8px; }
-  /* Eight plugins on one line beside the label. */
+  /* Every plugin on as few lines as will fit beside the label. */
   .group[aria-label='Preview in'] .pill { padding: 0 11px; gap: 7px; }
 
   .studio { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 28px; margin-top: 48px; align-items: start; }

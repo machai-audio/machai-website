@@ -1,0 +1,18 @@
+{
+  "name": "Flanger",
+  "author": "Machai",
+  "appearance": "dark",
+  "colors": {
+    "background": "#161618",
+    "panel": "#1e1e21",
+    "elevated": "#2c2c31",
+    "border": "#38383e",
+    "border.soft": "#26262a",
+    "text": "#ececef",
+    "text.muted": "#9d9da6",
+    "accent": "#8bd450",
+    "accent.soft": "#8bd45033",
+    "modulation": "#ff9e7a",
+    "meter": "#8bd450"
+  }
+}
