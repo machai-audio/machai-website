@@ -202,6 +202,16 @@ const declared: Plugin[] = [
     summary: 'A flanger with the same interface as Machai.',
   },
   {
+    id: 'trance-gate',
+    colors: ['#ff2e97', '#3df5ff'],
+    section: 'colour',
+    name: 'Trance Gate',
+    byMachai: true,
+    kind: 'Effect',
+    status: 'planned',
+    summary: 'A trance gate with the same interface as Machai: chop a sound into stuttering, rhythmic patterns in time with your song.',
+  },
+  {
     id: 'delay',
     colors: ['#2ec4b6', '#ffb547'],
     section: 'space',
