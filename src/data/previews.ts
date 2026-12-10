@@ -70,6 +70,10 @@ const footer = `<div class="ft"><span class="mono" style="color:var(--mo)">Doubl
 const well = (w: number, h: number, svg: string, style = '') =>
   `<div class="well" style="${style}"><svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">${svg}</svg></div>`;
 
+/** A well that fills its positioned container, whatever the SVG's own proportions. */
+const fillWell = (w: number, h: number, svg: string) =>
+  `<div class="well" style="position:absolute;inset:0"><svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">${svg}</svg></div>`;
+
 const path = (pts: [number, number][]) => pts.map(([x, y], i) => `${i ? 'L' : 'M'}${f1(x)} ${f1(y)}`).join('');
 
 /** Vertical lines at log-spaced frequencies across a w-wide graph, 20 Hz–20 kHz. */
@@ -220,6 +224,218 @@ ${panel('Curve', `<div class="pb" style="padding:10px"><div class="gw">${well(W,
   return { id: 'eq', width: 960, height: 560, html };
 }
 
+// ---- Shared by the new effects --------------------------------------------------------
+
+const toggle = (on: boolean) => `<span class="tg${on ? '' : ' off'}"><i></i></span>`;
+
+/** A low and high cut's curve over a w×h graph: 0 dB at `top`, falling away each side. */
+function cutCurve(w: number, h: number, lowHz: number, highHz: number, order: number, top: number, span = 30) {
+  const g = freqGrid(w, h, false);
+  const pts: [number, number][] = [];
+  for (let i = 0; i <= 120; i++) {
+    const hz = 20 * Math.pow(1000, i / 120);
+    const gain = 1 / Math.sqrt((1 + Math.pow(lowHz / hz, order)) * (1 + Math.pow(hz / highHz, order)));
+    const db = Math.max(-span, 20 * Math.log10(gain));
+    pts.push([(i / 120) * w, top - (db / span) * (h - top)]);
+  }
+  return { g, pts };
+}
+
+function toneWell(w: number, h: number, lowHz: number, highHz: number, order: number, c: string, style: string) {
+  const { g, pts } = cutCurve(w, h, lowHz, highHz, order, h * 0.22);
+  const svg = g.s + hline(h * 0.22, w, 'var(--bd)') +
+    `<path d="${path(pts)}L${w} ${h}L0 ${h}Z" fill="${c}" fill-opacity="0.14"/>` +
+    `<path d="${path(pts)}" stroke="${c}" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"/>`;
+  const at = (hz: number) => f1((g.x(hz) / w) * 100);
+  const y = (hz: number) => f1((pts[Math.round((Math.log10(hz / 20) / 3) * 120)][1] / h) * 100);
+  return `<div class="gw" style="${style}">${fillWell(w, h, svg)}<i class="hd-pt" style="left:${at(lowHz)}%;top:${y(lowHz)}%;border-color:${c}"></i><i class="hd-pt" style="left:${at(highHz)}%;top:${y(highHz)}%;border-color:${c}"></i>
+<span class="gl" style="left:${at(100)}%;bottom:4px">100</span><span class="gl" style="left:${at(1000)}%;bottom:4px">1k</span><span class="gl" style="left:${at(10000)}%;bottom:4px">10k</span></div>`;
+}
+
+const outputPanel = (knobs: string) =>
+  panel('Output', `<div class="pb" style="padding:10px 12px 0">${meter('In', 0.85, '-8.0', 'var(--mu)', 30)}${meter('Out', 0.82, '-10.5', 'var(--me)', 30)}</div><div class="knobs" style="padding:10px 0">${knobs}</div>`, { style: 'flex:none' });
+
+// ---- Delay ----------------------------------------------------------------------------
+
+function delay(): Preview {
+  const W = 620, H = 260;
+  const x = (t: number) => (0.02 + (t / 2.1) * 0.96) * W;
+  let svg = '';
+  for (const t of [0.5, 1, 1.5, 2]) svg += `<line x1="${f1(x(t))}" y1="0" x2="${f1(x(t))}" y2="${H}" stroke="${t % 1 ? 'var(--bs)' : 'var(--bd)'}" stroke-width="1" vector-effect="non-scaling-stroke"/>`;
+  svg += hline(H / 2, W, 'var(--bd)');
+  const wob: [number, number][] = [];
+  for (let i = 0; i <= 120; i++) wob.push([(i / 120) * W, H / 2 + 8 * Math.sin(2 * Math.PI * 3 * (i / 120))]);
+  svg += `<path d="${path(wob)}" stroke="var(--mo)" stroke-opacity="0.55" stroke-width="1.2" fill="none" vector-effect="non-scaling-stroke"/>`;
+  const taps: [number, boolean, number][] = [];
+  for (let n = 1; n <= 4; n++) taps.push([0.5 * n, false, Math.pow(0.5, n - 1)], [0.375 * n, true, Math.pow(0.5, n - 1)]);
+  const top = (r: boolean, g: number) => (r ? H / 2 + 0.44 * g * H : H / 2 - 0.44 * g * H);
+  for (const r of [false, true]) {
+    const line = taps.filter((t) => t[1] === r).map(([t, rr, g]) => [x(t), top(rr, g)] as [number, number]);
+    svg += `<path d="${path(line)}" stroke="var(--ac)" stroke-opacity="0.45" stroke-width="1.2" stroke-dasharray="4 4" fill="none" vector-effect="non-scaling-stroke"/>`;
+  }
+  for (const [t, r, g] of taps) {
+    const h = 0.44 * g * H;
+    svg += `<rect x="${f1(x(t) - 3)}" y="${f1(r ? H / 2 : H / 2 - h)}" width="6" height="${f1(h)}" rx="2" fill="var(--ac)" fill-opacity="${Math.min(1, Math.max(0.35, g + 0.25))}"/>`;
+  }
+  const labels = `<span class="gl" style="left:8px;top:6px">L</span><span class="gl" style="left:8px;bottom:4px">R</span>` +
+    [0.5, 1, 1.5, 2].map((t) => `<span class="gl" style="left:calc(${f1((x(t) / W) * 100)}% + 4px);bottom:4px">${t < 1 ? '500 ms' : `${t} s`}</span>`).join('') +
+    `<span class="gl" style="right:10px;top:8px;color:var(--mo)">L every 1/4 · R every 1/8., in time with the host</span>`;
+  const html = `${header('Delay')}
+<div class="bd" style="display:grid;grid-template-columns:1fr 270px;gap:13px"><div class="col">
+${panel('Echoes', `<div class="pb" style="padding:10px;flex:1;display:flex;min-height:0"><div class="gw" style="flex:1">${fillWell(W, H, svg)}${labels}</div></div>`, { sub: 'every repeat, left above and right below', right: selector('Stereo', 128), style: 'flex:1;display:flex;flex-direction:column' })}
+${panel('Delay', `<div class="knobs" style="padding:12px 0">${knob('Time L', '1/4', 0.55)}${knob('Time R', '1/8.', 0.45)}${knob('Feedback', '55%', 0.55)}${knob('Wow', '10%', 0.1, { c: 'var(--mo)' })}${knob('Mix', '35%', 0.35)}</div>`, { right: `${seg(['ms', 'Sync'], 1)}<span class="mu" style="margin:0 8px 0 6px">Link</span>${toggle(false)}`, style: 'flex:none' })}
+</div><div class="col">
+${panel('Tone', `<div class="pb" style="padding:10px 10px 0;flex:1;display:flex;min-height:0">${toneWell(250, 120, 200, 6000, 2, 'var(--ac)', 'flex:1')}</div><div class="knobs" style="padding:10px 0">${knob('Low cut', '200.0 Hz', 0.4)}${knob('High cut', '6.0 kHz', 0.55)}${knob('Drive', '0%', 0)}</div>`, { sub: 'of the repeats', style: 'flex:1;display:flex;flex-direction:column' })}
+${outputPanel(knob('Duck', '0%', 0, { c: 'var(--mo)' }) + knob('Width', '100%', 1) + knob('Output', '0.0 dB', 0.67))}
+</div></div>${footer}`;
+  return { id: 'delay', width: 960, height: 560, html };
+}
+
+// ---- Reverb ---------------------------------------------------------------------------
+
+function reverb(): Preview {
+  const W = 620, H = 260;
+  const win = 2.9;
+  const x = (t: number) => (t / win) * W;
+  const y = (db: number) => H - Math.max(0, (db + 66) / 66) * 0.92 * H;
+  let svg = '';
+  for (const t of [0.5, 1, 1.5, 2, 2.5]) svg += `<line x1="${f1(x(t))}" y1="0" x2="${f1(x(t))}" y2="${H}" stroke="${t % 1 ? 'var(--bs)' : 'var(--bd)'}" stroke-width="1" vector-effect="non-scaling-stroke"/>`;
+  svg += hline(y(-20), W) + hline(y(-40), W);
+  let seed = 3;
+  const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+  const start = 0.043;
+  const tail: [number, number][] = [];
+  for (let i = 0; i <= 200; i++) {
+    const t = start + (win - start) * (i / 200);
+    const db = -8 - (60 * (t - start)) / 2.4 + (rnd() - 0.5) * 5;
+    if (db < -66) break;
+    tail.push([x(t), y(db)]);
+  }
+  svg += `<path d="${path(tail)}L${f1(tail[tail.length - 1][0])} ${H}L0 ${H}Z" fill="var(--ac)" fill-opacity="0.18"/><path d="${path(tail)}" stroke="var(--ac)" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"/>`;
+  svg += `<path d="M${f1(x(start))} ${f1(y(-8))}L${f1(x(start + 1.15))} ${f1(y(-66))}" stroke="var(--mo)" stroke-opacity="0.8" stroke-width="1.5" stroke-dasharray="5 4" fill="none" vector-effect="non-scaling-stroke"/>`;
+  for (let i = 0; i < 10; i++) {
+    const t = 0.04 + [3.1, 7.9, 11.3, 17.2, 23.9, 29.7, 37.4, 44.1, 52.8, 61.9][i] * 0.00124;
+    svg += `<line x1="${f1(x(t))}" y1="${f1(y(-4.4 - 1.3 * i))}" x2="${f1(x(t))}" y2="${H}" stroke="var(--mo)" stroke-width="1.5" vector-effect="non-scaling-stroke"/>`;
+  }
+  svg += `<line x1="${f1(x(start + 2.4))}" y1="0" x2="${f1(x(start + 2.4))}" y2="${H}" stroke="var(--ac)" stroke-opacity="0.6" stroke-width="1" vector-effect="non-scaling-stroke"/>`;
+  const labels = [0.5, 1, 1.5, 2, 2.5].map((t) => `<span class="gl" style="left:calc(${f1((x(t) / W) * 100)}% + 4px);bottom:4px">${t < 1 ? '500 ms' : `${t} s`}</span>`).join('') +
+    `<span class="gl" style="right:6px;top:calc(${f1((y(0) / H) * 100)}% + 2px)">0 dB</span><span class="gl" style="right:6px;top:calc(${f1((y(-20) / H) * 100)}% + 2px)">−20</span><span class="gl" style="right:6px;top:calc(${f1((y(-40) / H) * 100)}% + 2px)">−40</span>` +
+    `<span class="gl" style="left:22px;top:6px;color:var(--mo);background:var(--bg);padding:0 4px">early reflections, after a 40 ms pre-delay</span>` +
+    `<span class="gl" style="right:calc(${f1(100 - (x(start + 2.4) / W) * 100)}% + 6px);top:24px;color:var(--ac)">fades in 2.4 s</span>` +
+    `<span class="gl" style="left:calc(${f1((x(0.45) / W) * 100)}% + 6px);top:${f1((y(-8 - 60 * 0.41 / 1.15) / H) * 100)}%;color:var(--mo);background:var(--bg);padding:0 4px">highs fade sooner</span>`;
+  const { g, pts } = cutCurve(250, 120, 120, 9000, 4, 120 * 0.22);
+  const damp = pts.map(([px, py], i) => {
+    const hz = 20 * Math.pow(1000, i / 120);
+    const extra = -10 * Math.log10(1 + Math.pow(hz / 7700, 2));
+    return [px, py - (extra / 30) * (120 - 120 * 0.22)] as [number, number];
+  });
+  const tone = g.s + hline(120 * 0.22, 250, 'var(--bd)') +
+    `<path d="${path(damp)}" stroke="var(--mo)" stroke-opacity="0.8" stroke-width="1.5" stroke-dasharray="4 4" fill="none" vector-effect="non-scaling-stroke"/>` +
+    `<path d="${path(pts)}L250 120L0 120Z" fill="var(--ac)" fill-opacity="0.14"/><path d="${path(pts)}" stroke="var(--ac)" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"/>`;
+  const at = (hz: number) => f1((g.x(hz) / 250) * 100);
+  const html = `${header('Reverb')}
+<div class="bd" style="display:grid;grid-template-columns:1fr 270px;gap:13px"><div class="col">
+${panel('Decay', `<div class="pb" style="padding:10px;flex:1;display:flex;min-height:0"><div class="gw" style="flex:1">${fillWell(W, H, svg)}${labels}</div></div>`, { sub: 'early reflections, then the tail', right: selector('Hall', 120), style: 'flex:1;display:flex;flex-direction:column' })}
+${panel('Space', `<div class="knobs" style="padding:12px 0">${knob('Size', '70%', 0.7)}${knob('Decay', '2.40 s', 0.45)}${knob('Pre-delay', '40 ms', 0.3)}${knob('Diffusion', '80%', 0.8)}${knob('Motion', '15%', 0.15, { c: 'var(--mo)' })}</div>`, { right: `<span class="mu" style="margin-right:8px">Freeze</span>${toggle(false)}`, style: 'flex:none' })}
+</div><div class="col">
+${panel('Tone', `<div class="pb" style="padding:10px 10px 0;flex:1;display:flex;min-height:0"><div class="gw" style="flex:1">${fillWell(250, 120, tone)}<i class="hd-pt" style="left:${at(120)}%;top:${f1(((pts[Math.round((Math.log10(6) / 3) * 120)][1]) / 120) * 100)}%"></i><i class="hd-pt" style="left:${at(9000)}%;top:${f1(((pts[Math.round((Math.log10(450) / 3) * 120)][1]) / 120) * 100)}%"></i><span class="gl" style="left:${at(100)}%;bottom:4px">100</span><span class="gl" style="left:${at(1000)}%;bottom:4px">1k</span><span class="gl" style="left:${at(10000)}%;bottom:4px">10k</span></div></div><div class="knobs" style="padding:10px 0">${knob('Low cut', '120.0 Hz', 0.3)}${knob('High cut', '9.0 kHz', 0.72)}${knob('Damping', '45%', 0.45, { c: 'var(--mo)' })}</div>`, { sub: 'of the tail', style: 'flex:1;display:flex;flex-direction:column' })}
+${outputPanel(knob('Width', '100%', 1) + knob('Mix', '30%', 0.3) + knob('Output', '0.0 dB', 0.67))}
+</div></div>${footer}`;
+  return { id: 'reverb', width: 960, height: 560, html };
+}
+
+// ---- Gate -----------------------------------------------------------------------------
+
+function gate(): Preview {
+  const W = 620, H = 260;
+  const y = (db: number) => (Math.min(0, Math.max(-80, db)) / -80) * H;
+  let seed = 5;
+  const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+  const key: [number, number][] = [], out: [number, number][] = [];
+  const spans: [number, number][] = [];
+  let open = false, from = 0, gain = -60, hold = 0;
+  for (let i = 0; i <= 320; i++) {
+    const t = i / 320;
+    const beat = (t * 6.4) % 1, loud = Math.floor(t * 6.4) % 2 === 0;
+    let db = -50 + (rnd() - 0.5) * 4;
+    if (t * 6.4 >= 0.6) db = Math.max(db, (loud ? -5 : -34) - beat * 75 + (rnd() - 0.5) * 2);
+    if (db > -32) { open = open || ((from = t), true); hold = 4; }
+    else if (db < -38) { if (hold-- <= 0 && open) { open = false; spans.push([from, t]); } }
+    gain += ((open ? 0 : -60) - gain) * (open ? 0.9 : 0.25);
+    key.push([t * W, y(db)]);
+    out.push([t * W, y(db + gain)]);
+  }
+  if (open) spans.push([from, 1]);
+  let svg = hline(y(-24), W) + hline(y(-48), W) + hline(y(-72), W);
+  for (const [a, b] of spans) svg += `<rect x="${f1(a * W)}" y="0" width="${f1((b - a) * W)}" height="${H}" fill="var(--ac)" fill-opacity="0.08"/>`;
+  svg += `<path d="${path(key)}L${W} ${H}L0 ${H}Z" fill="var(--mo)" fill-opacity="0.1"/><path d="${path(key)}" stroke="var(--mo)" stroke-opacity="0.55" stroke-width="1.2" fill="none" vector-effect="non-scaling-stroke"/>`;
+  svg += `<path d="${path(out)}" stroke="var(--ac)" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"/>`;
+  svg += `<line x1="0" y1="${f1(y(-32))}" x2="${W}" y2="${f1(y(-32))}" stroke="var(--ac)" stroke-width="1.5" vector-effect="non-scaling-stroke"/><line x1="0" y1="${f1(y(-38))}" x2="${W}" y2="${f1(y(-38))}" stroke="var(--ac)" stroke-width="1" stroke-dasharray="5 4" vector-effect="non-scaling-stroke"/>`;
+  const pct = (db: number) => f1((y(db) / H) * 100);
+  const labels = `<span class="gl" style="left:6px;top:4px">0 dB</span>` + [-24, -48, -72].map((d) => `<span class="gl" style="left:6px;top:calc(${pct(d)}% - 14px)">${String(d).replace('-', '−')}</span>`).join('') +
+    `<span class="gl" style="right:10px;top:calc(${pct(-32)}% - 18px);color:var(--ac);background:var(--bg);padding:0 4px">Opens −32 dB</span><span class="gl" style="right:10px;top:calc(${pct(-38)}% + 4px);color:var(--ac);background:var(--bg);padding:0 4px">Closes −38 dB</span>` +
+    `<i class="hd-pt" style="left:50%;top:${pct(-32)}%"></i><i class="hd-pt" style="left:62%;top:${pct(-38)}%"></i>`;
+  const chip = `<span class="row" style="gap:6px;height:22px;padding:0 8px;border-radius:4px;border:1px solid var(--ac);background:var(--as)"><i class="dt" style="background:var(--ac)"></i><span class="mono small">Open</span></span>`;
+  const html = `${header('Gate')}
+<div class="bd" style="display:grid;grid-template-columns:1fr 270px;gap:13px"><div class="col">
+${panel('Level', `<div class="pb" style="padding:10px;flex:1;display:flex;min-height:0"><div class="gw" style="flex:1">${fillWell(W, H, svg)}${labels}</div></div>`, { sub: 'drag the lines to set where it opens and closes', right: chip, style: 'flex:1;display:flex;flex-direction:column' })}
+${panel('Envelope', `<div class="knobs" style="padding:12px 0">${knob('Attack', '0.5 ms', 0.15)}${knob('Hold', '20 ms', 0.25)}${knob('Release', '120 ms', 0.35)}${knob('Range', '-60.0 dB', 0.25)}${knob('Output', '0.0 dB', 0.67)}</div>`, { right: `<span class="mu" style="margin-right:8px">Lookahead</span>${toggle(true)}`, style: 'flex:none' })}
+</div><div class="col">
+${panel('Detect', `<div class="pb" style="padding:10px 10px 0">${seg(['Audio', 'Sidechain', 'MIDI'], 0, 'mod full')}</div><div class="knobs" style="padding:8px 0">${knob('Threshold', '-32.0 dB', 0.6)}${knob('Hysteresis', '+6.0 dB', 0.3)}</div>`, { right: `<span class="mu" style="margin-right:8px">Flip</span>${toggle(false)}`, style: 'flex:none' })}
+${panel('Key filter', `<div class="pb" style="padding:10px 10px 0;flex:1;display:flex;min-height:0">${toneWell(250, 80, 90, 4000, 4, 'var(--mo)', 'flex:1')}</div><div class="knobs" style="padding:8px 0">${knob('Low cut', '90.0 Hz', 0.3, { c: 'var(--mo)' })}${knob('High cut', '4.0 kHz', 0.6, { c: 'var(--mo)' })}</div>`, { right: `<span class="mu" style="margin-right:8px">Listen</span>${toggle(false)}`, style: 'flex:1;display:flex;flex-direction:column' })}
+${panel('Output', `<div class="pb" style="padding:8px 12px">${meter('In', 0.66, '-10.0', 'var(--mu)', 30)}${meter('Out', 0.52, '-13.5', 'var(--me)', 30)}</div>`, { style: 'flex:none' })}
+</div></div>${footer}`;
+  return { id: 'gate', width: 960, height: 560, html };
+}
+
+// ---- Chorus ---------------------------------------------------------------------------
+
+function chorus(): Preview {
+  const W = 600, H = 300;
+  const arcPath = (rx: number, ry: number) => {
+    const pts: [number, number][] = [];
+    for (let i = 0; i <= 60; i++) { const a = (Math.PI * i) / 60; pts.push([W / 2 - rx * W * Math.cos(a), H - (0.08 + ry * Math.sin(a)) * H]); }
+    return path(pts);
+  };
+  let svg = `<path d="${arcPath(0.44, 0.86)}" stroke="var(--bs)" fill="none" vector-effect="non-scaling-stroke"/><path d="${arcPath(0.27, 0.53)}" stroke="var(--bs)" fill="none" vector-effect="non-scaling-stroke"/>` +
+    `<line x1="${W / 2}" y1="${f1(H * 0.03)}" x2="${W / 2}" y2="${f1(H * 0.92)}" stroke="var(--bs)" vector-effect="non-scaling-stroke"/>` + hline(H * 0.92, W, 'var(--bd)');
+  const voices = [-0.62, -0.22, 0.2, 0.58];
+  const vy = 1 - (0.24 + 0.62 * 0.8);
+  let over = '';
+  voices.forEach((pan, v) => {
+    const x = 0.5 + 0.42 * pan;
+    svg += `<line x1="${f1((x - 0.028) * W)}" y1="${f1(vy * H)}" x2="${f1((x + 0.028) * W)}" y2="${f1(vy * H)}" stroke="var(--ac)" stroke-opacity="0.45" stroke-width="5" vector-effect="non-scaling-stroke"/>`;
+    over += `<i class="pt mo" style="width:6px;height:6px;left:${f1((x + 0.028 * Math.sin(v * 1.7 + 1)) * 100)}%;top:${f1(vy * 100)}%"></i>`;
+    over += `<i class="band${v === 0 ? '' : ''}" style="left:${f1(x * 100)}%;top:${f1(vy * 100)}%;width:20px;height:20px;border:none;background:var(--ac);color:var(--bg);font:500 10px/20px var(--mono);${v === 0 ? 'box-shadow:0 0 0 2px var(--tx)' : ''}">${v + 1}</i>`;
+  });
+  over += `<i class="pt" style="width:12px;height:12px;left:50%;top:92%"></i><span class="gl" style="left:8px;bottom:calc(8% + 4px)">L</span><span class="gl" style="right:8px;bottom:calc(8% + 4px)">R</span><span class="gl" style="left:calc(50% + 10px);bottom:4px">you</span><span class="gl" style="right:10px;top:8px;color:var(--mo)">drag a voice: across to pan, up for level</span>`;
+  const rows = [['62 L', '13.6'], ['22 L', '8.8'], ['20 R', '10.4'], ['58 R', '15.2']]
+    .map(([pan, ms], i) => `<div class="row" style="gap:8px;height:24px;padding:0 8px;border-radius:4px;${i === 0 ? 'background:var(--el)' : ''}">${dot()}<span class="mono">${i + 1}</span><span class="mu">${pan}</span><span class="sp"></span><span class="mono small">${ms} ms</span></div>`).join('');
+  const SW = 200, SH = 60;
+  let sweep = hline(SH / 2, SW);
+  for (let v = 0; v < 4; v++) {
+    const pts: [number, number][] = [];
+    for (let i = 0; i <= 60; i++) pts.push([(i / 60) * SW, SH / 2 - 0.42 * 0.4 * SH * Math.sin(2 * Math.PI * (i / 60 + v / 4))]);
+    sweep += `<path d="${path(pts)}" stroke="var(--ac)" stroke-opacity="${1 - 0.12 * v}" stroke-width="1.5" fill="none" vector-effect="non-scaling-stroke"/>`;
+  }
+  const group = (name: string, body: string, style: string, c = 'var(--ac)', first = false) =>
+    `<div style="display:flex;flex-direction:column;gap:6px;padding:10px 12px;${first ? '' : 'border-left:1px solid var(--bs);'}${style}"><div class="row" style="gap:6px">${dot(c)}<span class="mu" style="font-size:10px">${name}</span></div>${body}</div>`;
+  const html = `${header('Chorus')}
+<div class="bd" style="display:flex;flex-direction:column;gap:13px">
+<div style="flex:1;min-height:0;display:flex;gap:13px">
+${panel('Stereo', `<div class="pb" style="padding:10px;flex:1;display:flex;min-height:0"><div class="gw" style="flex:1">${fillWell(W, H, svg)}${over}</div></div>`, { sub: 'where each voice sits, and how far it drifts', right: selector('Classic', 128), style: 'flex:1;display:flex;flex-direction:column' })}
+${panel('Voices', `<div style="display:flex;flex-direction:column;gap:2px;padding:8px">${rows}</div><div class="gw" style="flex:1;min-height:0;margin:0 10px 10px">${fillWell(SW, SH, sweep)}</div>
+<div style="border-top:1px solid var(--bs);padding:8px 10px 10px"><span class="mu" style="font-size:10px">VOICE 1</span><div class="knobs" style="margin-top:6px">${knob('Pan', '62 L', 0.19)}${knob('Level', '0.0 dB', 0.8)}</div></div>`, { right: selector('4', 84), style: 'width:230px;flex:none;display:flex;flex-direction:column' })}
+</div>
+<section class="p" style="display:flex;flex:none">
+${group('SWEEP', `<div class="knobs" style="flex:1;align-items:center">${knob('Rate', '0.8 Hz', 0.3, { c: 'var(--mo)' })}${knob('Depth', '40%', 0.4)}${knob('Delay', '12.0 ms', 0.4)}</div>`, 'width:230px', 'var(--ac)', true)}
+${group('COLOUR', `<div class="knobs" style="flex:1;align-items:center">${knob('Feedback', '+10%', 0.55, { bi: true })}${knob('Tone', '8.0 kHz', 0.75)}</div>`, 'width:160px')}
+${group('LFO', `<div style="display:flex;flex-direction:column;justify-content:center;gap:8px;flex:1;width:146px">${seg(['Hz', 'Sync'], 0, 'mod full')}${selector('Sine', 146)}</div>`, '', 'var(--mo)')}
+${group('OUT', `<div class="knobs" style="flex:1;align-items:center">${knob('Width', '85%', 0.85)}${knob('Mix', '50%', 0.5)}${knob('Output', '0.0 dB', 0.67)}</div>`, 'flex:1')}
+</section></div>${footer}`;
+  return { id: 'chorus', width: 960, height: 560, html };
+}
+
 // ---- Machai ---------------------------------------------------------------------------
 
 function machai(): Preview {
@@ -292,4 +508,4 @@ ${osc(1, true)}${osc(2, false)}${osc(3, false)}${filter}
   return { id: 'machai', width: 1200, height: 704, html };
 }
 
-export const previews: Preview[] = [machai(), phaser(), sidechain(), eq()];
+export const previews: Preview[] = [machai(), phaser(), sidechain(), eq(), delay(), reverb(), gate(), chorus()];

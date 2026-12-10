@@ -57,7 +57,7 @@ const formats = [
         <dt>Requires</dt><dd>macOS 11 or later, Apple silicon or Intel</dd>
         <dt>Formats</dt><dd>{p.formats!.join(', ')}</dd>
         <dt>Windows, Linux</dt><dd>Coming</dd>
-        <dt>Sounds</dt><dd><a href="/library">{e.libraries.join(", ")}</a></dd>
+        {e.libraries.length > 0 && <><dt>Sounds</dt><dd><a href="/library">{e.libraries.join(", ")}</a></dd></>}
         <dt>Themes</dt><dd><a href="/themes">{p.name} built in, more to download</a></dd>
         <dt>Price</dt><dd>Free, <a href="/licence">licence</a></dd>
       </dl>

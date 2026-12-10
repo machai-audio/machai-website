@@ -163,6 +163,8 @@ const sizes = Object.fromEntries(previews.map((v) => [v.id, [v.width, v.height]]
   .group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
   .group .mono { margin-right: 6px; }
   .pill { display: inline-flex; align-items: center; gap: 8px; }
+  /* Eight plugins on one line beside the label. */
+  .group[aria-label='Preview in'] .pill { padding: 0 11px; gap: 7px; }
 
   .studio { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 28px; margin-top: 48px; align-items: start; }
   .side-list { display: flex; flex-direction: column; gap: 14px; position: sticky; top: 24px; }
@@ -258,6 +260,8 @@ const sizes = Object.fromEntries(previews.map((v) => [v.id, [v.width, v.height]]
   .pv .vr { width: 1px; height: 14px; margin: 0 10px; background: var(--bs); }
   .pv .tg { position: relative; width: 28px; height: 15px; border-radius: 8px; background: var(--ac); }
   .pv .tg i { position: absolute; top: 2px; right: 2px; width: 11px; height: 11px; border-radius: 50%; background: var(--bg); }
+  .pv .tg.off { background: var(--el); }
+  .pv .tg.off i { right: auto; left: 2px; background: var(--mu); }
   .pv .blist { display: flex; flex-direction: column; justify-content: center; padding: 6px; }
   .pv .bl { display: flex; align-items: center; gap: 8px; height: 18px; padding: 0 6px; border-radius: 3px; }
   .pv .bl.on { background: var(--el); }

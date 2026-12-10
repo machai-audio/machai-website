@@ -46,4 +46,48 @@ export const effects: Record<string, Effect> = {
     logic: 'In Logic, choose Audio Units › Machai › EQ in a channel’s Audio FX slot. If it isn’t listed, rescan it in Logic Pro › Settings › Plug-in Manager.',
     libraries: ['Mixing by Machai', 'Master and Tone by Machai'],
   },
+  gate: {
+    description: 'Gate by Machai, a free noise gate with sidechain and MIDI keying for macOS: AU, VST3 and CLAP.',
+    features: [
+      { lead: 'See where it opens:', text: 'the last few seconds of sound scroll past, with what the gate let through on top, and you drag its open and close lines up and down over them.' },
+      { lead: 'Three things to listen to:', text: 'the sound itself, a sidechain input (a kick to open a bass, say), or MIDI notes, which hold it open while they play, for gated, rhythmic parts.' },
+      { lead: 'The envelope', text: 'has attack, hold, release and range, how far it closes, from a gentle dip to silence. Lookahead opens it just before each hit, so nothing is cut off.' },
+      { lead: 'A key filter', text: 'lets it hear only part of the sound, the kick under a hi-hat spill, say, and Listen plays what it hears. Flip turns it round, to let through only what’s quiet.' },
+    ],
+    logic: 'In Logic, choose Audio Units › Machai › Gate in a channel’s Audio FX slot. To open it from another track, choose that track in the Side Chain menu at the top of the plugin window and set Detect to Sidechain; for MIDI, insert it as a MIDI-controlled effect and send it a track’s notes.',
+    libraries: [],
+  },
+  chorus: {
+    description: 'Chorus by Machai, a free multi-voice chorus for macOS: AU, VST3 and CLAP.',
+    features: [
+      { lead: 'Place every voice:', text: 'drag each one across the stereo field to pan it, and up or down to set its level. Its trail shows how far the LFO carries it.' },
+      { lead: 'Two to six voices', text: 'swept a share of a turn apart, so they never move together: from a gentle doubling to a wide, shimmering ensemble.' },
+      { lead: 'Three flavours:', text: 'Classic, Ensemble with the faster shimmer of a string machine, and Dimension’s open, hollow width.' },
+      { lead: 'The LFO', text: 'runs free in Hz or in time with your song, in six shapes, with depth, delay, feedback and tone to colour it.' },
+    ],
+    logic: 'In Logic, choose Audio Units › Machai › Chorus in a channel’s Audio FX slot. If it isn’t listed, rescan it in Logic Pro › Settings › Plug-in Manager.',
+    libraries: [],
+  },
+  delay: {
+    description: 'Delay by Machai, a free stereo and ping-pong delay for macOS: AU, VST3 and CLAP.',
+    features: [
+      { lead: 'Every repeat drawn:', text: 'left above the line and right below, fading as the feedback takes them, so you see the rhythm before you hear it.' },
+      { lead: 'Stereo, ping-pong or mono,', text: 'in milliseconds or in time with your song, from 1/32 to a bar with dotted and triplet lengths, each side its own or linked.' },
+      { lead: 'Tone the repeats:', text: 'a low and high cut you drag on the curve, a drive that saturates them more on every pass, and wow for a tape’s wobble.' },
+      { lead: 'Ducking', text: 'lowers the echoes while you play and brings them up in the gaps, so they fill the space without clouding the part.' },
+    ],
+    logic: 'In Logic, choose Audio Units › Machai › Delay in a channel’s Audio FX slot, or on a bus for a send. Synced times follow Logic’s tempo.',
+    libraries: [],
+  },
+  reverb: {
+    description: 'Reverb by Machai, a free algorithmic reverb for macOS: AU, VST3 and CLAP.',
+    features: [
+      { lead: 'The decay drawn:', text: 'the early reflections, then the tail as it falls, with the highs’ quicker fade dashed beside it, so you see how long it rings and how dark it gets.' },
+      { lead: 'Four spaces,', text: 'hall, room, plate and chamber, each with its size, decay, pre-delay, diffusion and motion to keep the tail moving.' },
+      { lead: 'Tone the tail:', text: 'a low and high cut you drag on the curve, and damping, so the highs die away before the lows, as in a real room.' },
+      { lead: 'Freeze', text: 'holds the tail where it is, for as long as you like, and lets nothing new in: a pad from any sound.' },
+    ],
+    logic: 'In Logic, choose Audio Units › Machai › Reverb in a channel’s Audio FX slot, or on a bus for a send with Mix at 100%.',
+    libraries: [],
+  },
 };

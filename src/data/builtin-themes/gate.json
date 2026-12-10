@@ -1,0 +1,18 @@
+{
+  "name": "Gate",
+  "author": "Machai",
+  "appearance": "dark",
+  "colors": {
+    "background": "#161618",
+    "panel": "#1e1e21",
+    "elevated": "#2c2c31",
+    "border": "#38383e",
+    "border.soft": "#26262a",
+    "text": "#ececef",
+    "text.muted": "#9d9da6",
+    "accent": "#ff4d5e",
+    "accent.soft": "#ff4d5e33",
+    "modulation": "#e8e4da",
+    "meter": "#ff4d5e"
+  }
+}

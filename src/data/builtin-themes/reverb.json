@@ -1,0 +1,18 @@
+{
+  "name": "Reverb",
+  "author": "Machai",
+  "appearance": "dark",
+  "colors": {
+    "background": "#161618",
+    "panel": "#1e1e21",
+    "elevated": "#2c2c31",
+    "border": "#38383e",
+    "border.soft": "#26262a",
+    "text": "#ececef",
+    "text.muted": "#9d9da6",
+    "accent": "#4f6bff",
+    "accent.soft": "#4f6bff33",
+    "modulation": "#b8ecff",
+    "meter": "#4f6bff"
+  }
+}
