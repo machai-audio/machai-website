@@ -3,7 +3,10 @@ import Base from '../layouts/Base.astro';
 import { plugins, released, statusLabel } from '../data/plugins';
 import { formatDate, releases } from '../data/releases';
 
-const coming = plugins.length - released.length;
+// Out: released with a published version. Coming soon: released, waiting on its first version.
+const out = released.filter((p) => p.version).length;
+const soon = released.length - out;
+const planned = plugins.length - released.length;
 const machai = plugins.find((p) => p.id === 'machai')!;
 // The five newest releases, linked to their plugin's page where there is one.
 const latest = releases.slice(0, 5);
@@ -23,7 +26,7 @@ const pageOf = (id: string) => plugins.find((p) => p.id === id)?.page;
 
   <section class="suite" aria-labelledby="suite-label">
     <div class="suite-head">
-      <span id="suite-label" class="mono muted small">The suite · {released.length} out · {coming} coming</span>
+      <span id="suite-label" class="mono muted small">The suite · {out === 0 ? 'None out yet' : `${out} out`} · {soon} coming soon · {planned} planned</span>
       <span class="arrows">
         <button type="button" class="arrow" data-scroll="-1" aria-label="Previous plugins">
           <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
