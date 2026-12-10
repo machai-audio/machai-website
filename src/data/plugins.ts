@@ -5,11 +5,11 @@ import { releasesOf, type Release } from './releases';
 
 /** `released`: it has a page and downloads. Until its release is published, its version and
  * download are missing and the pages say it's coming soon. */
-/** The families the suite is ordered and numbered by: notes first, then instruments, then effects in
- * the order a sound passes through them. Each has ten numbers, 01–09, 11–19 and so on. */
+/** The families the suite is ordered and numbered by: instruments first, then the notes they play, then effects
+ * in the order a sound passes through them. Each has ten numbers, 01–09, 11–19 and so on. */
 export const sections = [
-  { id: 'midi', name: 'MIDI', first: 1, about: 'Before any sound: tools that play, shape and pattern notes on their way to an instrument.' },
-  { id: 'instruments', name: 'Instruments', first: 11, about: 'Where a sound starts: synths, samplers and drum machines.' },
+  { id: 'instruments', name: 'Instruments', first: 1, about: 'Where a sound starts: synths, samplers and drum machines.' },
+  { id: 'midi', name: 'MIDI', first: 11, about: 'Tools that play, shape and pattern the notes an instrument plays.' },
   { id: 'pitch', name: 'Pitch and time', first: 21, about: 'Getting the notes right: tuning, pitch shifting and changing timing.' },
   { id: 'cleanup', name: 'Cleaning up', first: 31, about: 'Getting a sound right before anything else: gating, EQ and keeping its level in hand.' },
   { id: 'colour', name: 'Colouring', first: 41, about: 'Giving it character: saturation and the moving, swirling effects.' },
@@ -55,16 +55,6 @@ export interface Plugin {
 
 const declared: Plugin[] = [
   {
-    id: 'arpeggiator',
-    section: 'midi',
-    name: 'Arpeggiator',
-    byMachai: true,
-    kind: 'MIDI effect',
-    status: 'planned',
-    colors: ['#7bdff2', '#f2b5d4'],
-    summary: 'An arpeggiator with the same interface as Machai: turn held chords into patterns, in time with your song.',
-  },
-  {
     id: 'machai',
     section: 'instruments',
     name: 'Machai',
@@ -98,6 +88,16 @@ const declared: Plugin[] = [
     kind: 'Drum machine',
     status: 'planned',
     summary: 'A drum machine with the same interface as Machai: synthesised and sampled kits, and a step sequencer.',
+  },
+  {
+    id: 'arpeggiator',
+    section: 'midi',
+    name: 'Arpeggiator',
+    byMachai: true,
+    kind: 'MIDI effect',
+    status: 'planned',
+    colors: ['#7bdff2', '#f2b5d4'],
+    summary: 'An arpeggiator with the same interface as Machai: turn held chords into patterns, in time with your song.',
   },
   {
     id: 'tune',
