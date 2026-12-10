@@ -1,9 +1,13 @@
 ---
 import Base from '../layouts/Base.astro';
 import { plugins, released, statusLabel } from '../data/plugins';
+import { formatDate, releases } from '../data/releases';
 
 const coming = plugins.length - released.length;
 const machai = plugins.find((p) => p.id === 'machai')!;
+// The five newest releases, linked to their plugin's page where there is one.
+const latest = releases.slice(0, 5);
+const pageOf = (id: string) => plugins.find((p) => p.id === id)?.page;
 ---
 <Base>
   <section class="rule hero">
@@ -37,7 +41,7 @@ const machai = plugins.find((p) => p.id === 'machai')!;
               <span class="mono small">{String(i + 1).padStart(2, '0')} · {p.kind.toLowerCase()}</span>
               <span>
                 <span class="tile-name">{p.name}</span>
-                <span class="tile-meta">Out now, v{p.version} · Download, free →</span>
+                <span class="tile-meta">{p.version ? `Out now, v${p.version} · Download, free →` : 'Coming soon →'}</span>
               </span>
             </a>
           </li>
@@ -105,7 +109,13 @@ const machai = plugins.find((p) => p.id === 'machai')!;
   <section class="section rule split page-end">
     <h2 class="side display h-md">Latest</h2>
     <div class="body">
-      <div class="log"><span class="mono muted small">[DATE]</span><span><a href="/plugins/machai">Machai 0.1.0</a> is out: AU, VST3 and CLAP for macOS.</span></div>
+      {latest.length === 0 && <div class="log"><span class="mono muted small">Soon</span><span>The first release is on its way.</span></div>}
+      {latest.map((r) => (
+        <div class="log">
+          <span class="mono muted small">{formatDate(r.date)}</span>
+          <span><a href={pageOf(r.plugin) ?? r.url}>{r.title}</a> {r.summary ? `· ${r.summary}` : 'is out for macOS.'}</span>
+        </div>
+      ))}
     </div>
   </section>
 </Base>

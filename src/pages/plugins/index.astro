@@ -22,7 +22,7 @@ const initial = plugins.findIndex((p) => p.status === 'released');
                   </span>
                   {p.kind}
                 </span>
-                <span class="mono small">{p.status === 'released' ? `${p.formats?.join(' · ')} · v${p.version}` : statusLabel[p.status]}</span>
+                <span class="mono small">{p.status === 'released' ? `${p.formats?.join(' · ')} · ${p.version ? `v${p.version}` : 'coming soon'}` : statusLabel[p.status]}</span>
               </span>
               <svg class="chevron" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 7l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
             </button>

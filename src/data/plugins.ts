@@ -1,5 +1,10 @@
 // The suite. Add a plugin here and it appears on the home carousel and the Plugins page.
+// Versions, dates and downloads come from the published releases (see releases.ts).
 
+import { releasesOf, type Release } from './releases';
+
+/** `released`: it has a page and downloads. Until its release is published, its version and
+ * download are missing and the pages say it's coming soon. */
 export type PluginStatus = 'released' | 'in-progress' | 'planned';
 
 export interface Plugin {
@@ -13,16 +18,20 @@ export interface Plugin {
   /** The plugin's two colours: accent and modulation. None until they're chosen. */
   colors?: [string, string];
   summary: string;
-  version?: string;
   formats?: string[];
-  /** The download for the latest version. */
+  /** From the latest published release. */
+  version?: string;
+  released?: Date;
+  /** The installer for the latest version. */
   download?: { url: string; file: string; size: string };
+  /** Every published release, newest first. */
+  releases?: Release[];
   /** Detail page, for released plugins. */
   page?: string;
   screenshot?: string;
 }
 
-export const plugins: Plugin[] = [
+const declared: Plugin[] = [
   {
     id: 'machai',
     name: 'Machai',
@@ -32,10 +41,7 @@ export const plugins: Plugin[] = [
     colors: ['#c6f05a', '#62d2ff'],
     summary:
       'Three wavetable oscillators, a filter, three envelopes, four LFOs, a 16-slot mod matrix and nine effects, on one screen.',
-    version: '0.1.0',
     formats: ['AU', 'VST3', 'CLAP'],
-    // TODO: point at the hosted release once downloads are set up.
-    download: { url: '/downloads/Machai-0.1.0-macOS.zip', file: 'Machai-0.1.0-macOS.zip', size: '[SIZE]' },
     page: '/plugins/machai',
     screenshot: '/images/plugins/machai/oscillators.png',
   },
@@ -166,6 +172,13 @@ export const plugins: Plugin[] = [
     summary: 'Pitch correction for vocals with the same interface as Machai, from natural tuning to the hard, robotic effect.',
   },
 ];
+
+export const plugins: Plugin[] = declared.map((p) => {
+  const releases = releasesOf(p.id);
+  const latest = releases[0];
+  if (!latest) return p;
+  return { ...p, version: latest.version, released: latest.date, download: latest.download, releases };
+});
 
 export const statusLabel: Record<PluginStatus, string> = {
   released: 'out now',

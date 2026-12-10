@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-  # Picks up themes and libraries merged into their own repos since the last deploy.
+  # Picks up themes, libraries and releases published in their own repos since the last deploy.
   schedule:
     - cron: '17 */6 * * *'
 
@@ -32,6 +32,9 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+        env:
+          # Reads the releases from machai-releases without the API's anonymous rate limit.
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
