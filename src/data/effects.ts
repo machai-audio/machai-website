@@ -82,7 +82,7 @@ export const effects: Record<string, Effect> = {
   reverb: {
     description: 'Reverb by Machai, a free algorithmic reverb for macOS: AU, VST3 and CLAP.',
     features: [
-      { lead: 'The decay drawn:', text: 'the early reflections, then the tail as it falls, with the highs’ quicker fade dashed beside it, so you see how long it rings and how dark it gets.' },
+      { lead: 'The decay drawn:', text: 'the early reflections, then the tail as it falls, with the highs’ quicker fade dashed beside it, so you see how long it rings and how dark it gets. After each hit, the real tail is traced over it live.' },
       { lead: 'Four spaces,', text: 'hall, room, plate and chamber, each with its size, decay, pre-delay, diffusion and motion to keep the tail moving.' },
       { lead: 'Tone the tail:', text: 'a low and high cut you drag on the curve, and damping, so the highs die away before the lows, as in a real room.' },
       { lead: 'Freeze', text: 'holds the tail where it is, for as long as you like, and lets nothing new in: a pad from any sound.' },
