@@ -1,6 +1,7 @@
 // Sound libraries, read from the machai-library repository (the `library` submodule): one
-// folder per library with a `library.json` and its `.machai-library` file. To add a library,
-// add it there, not here.
+// folder per library with a `library.json` and its library file, named for the plugin it's
+// for (`house.machai-library`, `pumps.sidechain-library`). To add a library, add it there,
+// not here.
 
 import { statSync } from 'node:fs';
 import { join } from 'node:path';
@@ -16,11 +17,11 @@ interface LibraryFile {
 
 export interface Library extends LibraryFile {
   id: string;
-  download: { url: string; size: string };
+  download: { url: string; size: string; file: string };
 }
 
 const metas = import.meta.glob<LibraryFile>('../../library/libraries/*/library.json', { eager: true, import: 'default' });
-const files = import.meta.glob<string>('../../library/libraries/*/*.machai-library', { eager: true, query: '?url', import: 'default' });
+const files = import.meta.glob<string>('../../library/libraries/*/*-library', { eager: true, query: '?url', import: 'default' });
 
 const formatSize = (bytes: number) =>
   bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
@@ -28,10 +29,11 @@ const formatSize = (bytes: number) =>
 export const libraries: Library[] = Object.entries(metas)
   .flatMap(([path, meta]) => {
     const id = path.split('/').at(-2)!;
-    const url = files[path.replace('library.json', `${id}.machai-library`)];
+    const file = `${id}.${meta.plugins[0] ?? 'machai'}-library`;
+    const url = files[path.replace('library.json', file)];
     if (!url) return [];
-    const bytes = statSync(join(process.cwd(), 'library/libraries', id, `${id}.machai-library`)).size;
-    return [{ ...meta, id, download: { url, size: formatSize(bytes) } }];
+    const bytes = statSync(join(process.cwd(), 'library/libraries', id, file)).size;
+    return [{ ...meta, id, download: { url, size: formatSize(bytes), file } }];
   })
   .sort((a, b) => a.name.localeCompare(b.name));
 

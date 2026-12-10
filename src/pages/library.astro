@@ -6,7 +6,7 @@ import { plugins } from '../data/plugins';
 const nameOf = (id: string) => plugins.find((p) => p.id === id)?.name ?? id;
 const colorOf = (id: string) => plugins.find((p) => p.id === id)?.colors?.[0];
 ---
-<Base title="Library" description="Free sound libraries for Machai plugins.">
+<Base title="Library" description="Free sound libraries for every Machai plugin.">
   <section class="rule head">
     <h1 class="display giant">Library</h1>
     <p class="muted">Free sound libraries for Machai plugins. Each library installs from inside the plugin and shows up as a folder in its sound browser.</p>
@@ -31,7 +31,7 @@ const colorOf = (id: string) => plugins.find((p) => p.id === id)?.colors?.[0];
             for {lib.plugins.map(nameOf).join(', ')} {lib.minVersion}+
           </span>
           <span class="mono muted small">{lib.sounds} sounds · {lib.download.size} · by {lib.author}</span>
-          <a class="btn btn-outline" href={lib.download.url} download={`${lib.name}.machai-library`}>Download</a>
+          <a class="btn btn-outline" href={lib.download.url} download={lib.download.file}>Download</a>
         </div>
       ))
     )}
@@ -44,9 +44,9 @@ const colorOf = (id: string) => plugins.find((p) => p.id === id)?.colors?.[0];
     <div class="body steps-wrap">
       <p class="soft">You need the plugin installed first. <a href="/plugins">Get it on the Plugins page.</a></p>
       <ol class="soft">
-        <li>Download the library. It's a single <code>.machai-library</code> file; you don't need to unzip it.</li>
+        <li>Download the library. It's a single file, named for its plugin (<code>.machai-library</code>, <code>.eq-library</code> and so on); you don't need to unzip it.</li>
         <li>Open the plugin in your DAW and click the sound name at the top to open the sound browser.</li>
-        <li>Choose <strong>Install Library…</strong> and pick the file you downloaded. Or drag the file onto the plugin window, or put it in Machai’s Sounds folder (<strong>Open in Finder</strong> in the browser).</li>
+        <li>Choose <strong>Install Library…</strong> and pick the file you downloaded. Or drag the file onto the plugin window, or put it in the plugin’s Sounds folder (<strong>Open in Finder</strong> in the browser).</li>
         <li>The library appears as its own folder in the browser, next to your sounds. You can delete the downloaded file.</li>
       </ol>
     </div>

@@ -4,7 +4,9 @@ import { themes, THEMES_REPO } from '../data/themes';
 import { plugins } from '../data/plugins';
 
 const swatchKeys = ['background', 'panel', 'text', 'accent', 'modulation'];
-const firstPlugin = plugins.find((p) => p.status === 'released')!;
+// A plugin can be previewed once the themes have screenshots of it.
+const previewable = (id: string) => themes.some((t) => t.previews[id]);
+const firstPlugin = plugins.find((p) => p.status === 'released' && previewable(p.id))!;
 ---
 <Base title="Themes" description="Themes for every Machai plugin: one built in, more to download.">
   <section class="rule head">
@@ -16,9 +18,9 @@ const firstPlugin = plugins.find((p) => p.status === 'released')!;
     <div class="group" role="group" aria-label="Preview in">
       <span class="mono muted small">Preview in</span>
       {plugins.map((p) => (
-        <button type="button" class="pill" data-plugin={p.id} aria-pressed={p.id === firstPlugin.id ? 'true' : 'false'} disabled={p.status !== 'released'}>
+        <button type="button" class="pill" data-plugin={p.id} aria-pressed={p.id === firstPlugin.id ? 'true' : 'false'} disabled={!previewable(p.id)}>
           {p.colors && <span class="dots" aria-hidden="true">{p.colors.map((c) => <span style={`background:${c}`}></span>)}</span>}
-          {p.name}{p.status !== 'released' && <span class="muted"> · soon</span>}
+          {p.name}{!previewable(p.id) && <span class="muted"> · soon</span>}
         </button>
       ))}
     </div>
