@@ -5,14 +5,18 @@ import { releasesOf, type Release } from './releases';
 
 /** `released`: it has a page and downloads. Until its release is published, its version and
  * download are missing and the pages say it's coming soon. */
-/** The families the suite is ordered and numbered by: instruments first, then effects in the
- * order a sound passes through them. Each has ten numbers, 01–09, 11–19 and so on. */
+/** The families the suite is ordered and numbered by: notes first, then instruments, then effects in
+ * the order a sound passes through them. Each has ten numbers, 01–09, 11–19 and so on. */
 export const sections = [
-  { id: 'instruments', name: 'Instruments', first: 1, about: 'Where a sound starts: synths, samplers and drum machines.' },
-  { id: 'cleanup', name: 'Cleaning up', first: 11, about: 'Getting a sound right before anything else: tuning, gating, EQ and keeping its level in hand.' },
-  { id: 'colour', name: 'Colouring', first: 21, about: 'Giving it character: saturation and the moving, swirling effects.' },
-  { id: 'space', name: 'Space', first: 31, about: 'Putting it somewhere: echoes and rooms.' },
-  { id: 'utility', name: 'Utility', first: 41, about: 'Tools that do one plain job, like setting a level.' },
+  { id: 'midi', name: 'MIDI', first: 1, about: 'Before any sound: tools that play, shape and pattern notes on their way to an instrument.' },
+  { id: 'instruments', name: 'Instruments', first: 11, about: 'Where a sound starts: synths, samplers and drum machines.' },
+  { id: 'pitch', name: 'Pitch and time', first: 21, about: 'Getting the notes right: tuning, pitch shifting and changing timing.' },
+  { id: 'cleanup', name: 'Cleaning up', first: 31, about: 'Getting a sound right before anything else: gating, EQ and keeping its level in hand.' },
+  { id: 'colour', name: 'Colouring', first: 41, about: 'Giving it character: saturation and the moving, swirling effects.' },
+  { id: 'space', name: 'Space', first: 51, about: 'Putting it somewhere: echoes and rooms.' },
+  { id: 'mastering', name: 'Mastering', first: 61, about: 'The last steps on a mix: loudness, width and final balance.' },
+  { id: 'analysis', name: 'Analysis', first: 71, about: 'Seeing what you hear: spectrum, loudness and stereo. They change nothing, so they go anywhere.' },
+  { id: 'utility', name: 'Utility', first: 81, about: 'Tools that do one plain job, like setting a level, anywhere on a channel.' },
 ] as const;
 
 export type SectionId = (typeof sections)[number]['id'];
@@ -51,6 +55,16 @@ export interface Plugin {
 
 const declared: Plugin[] = [
   {
+    id: 'arpeggiator',
+    section: 'midi',
+    name: 'Arpeggiator',
+    byMachai: true,
+    kind: 'MIDI effect',
+    status: 'planned',
+    colors: ['#7bdff2', '#f2b5d4'],
+    summary: 'An arpeggiator with the same interface as Machai: turn held chords into patterns, in time with your song.',
+  },
+  {
     id: 'machai',
     section: 'instruments',
     name: 'Machai',
@@ -88,7 +102,7 @@ const declared: Plugin[] = [
   {
     id: 'tune',
     colors: ['#3ddc97', '#f7a8ff'],
-    section: 'cleanup',
+    section: 'pitch',
     name: 'Tune',
     byMachai: true,
     kind: 'Pitch correction',
@@ -206,6 +220,26 @@ const declared: Plugin[] = [
     kind: 'Effect',
     status: 'planned',
     summary: 'A reverb with the same interface as Machai.',
+  },
+  {
+    id: 'limiter',
+    section: 'mastering',
+    name: 'Limiter',
+    byMachai: true,
+    kind: 'Mastering',
+    status: 'planned',
+    colors: ['#ffd60a', '#7b2cbf'],
+    summary: 'A limiter with the same interface as Machai: make a mix loud without it clipping, and see what it takes off.',
+  },
+  {
+    id: 'analyzer',
+    section: 'analysis',
+    name: 'Analyzer',
+    byMachai: true,
+    kind: 'Analysis',
+    status: 'planned',
+    colors: ['#b8f2e6', '#5e60ce'],
+    summary: 'An analyzer with the same interface as Machai: spectrum, loudness and stereo width, to check a sound or a mix.',
   },
   {
     id: 'gain',
