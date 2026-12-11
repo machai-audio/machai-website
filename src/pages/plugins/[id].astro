@@ -13,10 +13,13 @@ const p = plugins.find((x) => x.id === id)!;
 const e = effects[id!];
 const number = p.number;
 const fullName = `${p.name} by Machai`;
+// A MIDI effect goes before an instrument, in the DAWs that take MIDI effect plugins.
+const midi = p.kind === 'MIDI effect';
+const where = midi ? 'with your MIDI effects, under Machai: put it before an instrument' : 'with your effects, under Machai';
 const formats = [
-  { id: 'au', name: 'AU', daws: 'Logic, GarageBand', last: e.logic },
-  { id: 'vst3', name: 'VST3', daws: 'Ableton, Cubase, FL Studio', last: `Restart your DAW or rescan plugins in its settings. ${p.name} shows up with your effects, under Machai.` },
-  { id: 'clap', name: 'CLAP', daws: 'Bitwig, Reaper', last: `Restart your DAW or rescan plugins in its settings. ${p.name} shows up with your effects, under Machai.` },
+  { id: 'au', name: 'AU', daws: midi ? 'Logic' : 'Logic, GarageBand', last: e.logic },
+  { id: 'vst3', name: 'VST3', daws: midi ? 'Reaper, Bitwig' : 'Ableton, Cubase, FL Studio', last: `Restart your DAW or rescan plugins in its settings. ${p.name} shows up ${where}.` },
+  { id: 'clap', name: 'CLAP', daws: 'Bitwig, Reaper', last: `Restart your DAW or rescan plugins in its settings. ${p.name} shows up ${where}.` },
 ];
 ---
 <Base title={fullName} description={e.description}>

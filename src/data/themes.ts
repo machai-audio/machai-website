@@ -18,9 +18,9 @@ const builtInRaw = import.meta.glob<string>('./builtin-themes/*.json', { eager: 
 const previewUrls = import.meta.glob<string>('../../themes/previews/*/*.jpg', { eager: true, query: '?url', import: 'default' });
 
 /** Themes the plugins ship with, shown as built in rather than as a download. */
-const BUILT_IN = new Set(['machai', 'phaser', 'sidechain', 'eq', 'delay', 'reverb', 'gate', 'chorus', 'compressor', 'limiter', 'flanger', 'trance-gate']);
+const BUILT_IN = new Set(['machai', 'phaser', 'sidechain', 'eq', 'delay', 'reverb', 'gate', 'chorus', 'compressor', 'limiter', 'flanger', 'trance-gate', 'arpeggiator']);
 /** Built-in themes come first, in the suite's order. */
-const BUILT_IN_ORDER = ['machai', 'gate', 'eq', 'compressor', 'sidechain', 'chorus', 'phaser', 'flanger', 'trance-gate', 'delay', 'reverb', 'limiter'];
+const BUILT_IN_ORDER = ['machai', 'arpeggiator', 'gate', 'eq', 'compressor', 'sidechain', 'chorus', 'phaser', 'flanger', 'trance-gate', 'delay', 'reverb', 'limiter'];
 
 export interface Theme {
   id: string;

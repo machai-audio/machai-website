@@ -134,4 +134,15 @@ export const effects: Record<string, Effect> = {
     logic: 'In Logic, choose Audio Units › Machai › Trance Gate in a channel’s Audio FX slot. The steps follow Logic’s tempo and lock to the bar while it plays.',
     libraries: [],
   },
+  arpeggiator: {
+    description: 'Arpeggiator by Machai, a free arpeggiator for macOS: AU, VST3 and CLAP.',
+    features: [
+      { lead: 'See what it plays:', text: 'a piano roll draws every note the pattern will play from the notes you hold, with a playhead, so you know what you’ll hear before you hear it.' },
+      { lead: 'Nine orders', text: 'over one to four octaves: up, down, up and back, from the outside in or the inside out, as you played them, at random, or whole chords at a time.' },
+      { lead: 'Draw the steps:', text: 'up to 32, each with its own velocity. Click one to rest it, click its marker to repeat it two, three or four times as a ratchet, ⌥-click to tie it into the next, or shift it an octave up or down.' },
+      { lead: 'The feel', text: 'is yours: gate length, swing, how much the step velocities count, how much quieter each repeat is, and a touch of humanize. Hold keeps playing after you let go.' },
+    ],
+    logic: 'In Logic, choose Audio Units › Machai › Arpeggiator in a software instrument channel’s MIDI FX slot. The steps follow Logic’s tempo and lock to the beat while it plays.',
+    libraries: [],
+  },
 };

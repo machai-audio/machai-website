@@ -55,13 +55,15 @@ const seg = (items: string[], on: number, cls = '') =>
 const meter = (label: string, f: number, value: string, c: string, lw = 40) =>
   `<div class="m"><span class="mu" style="width:${lw}px">${label}</span><span class="mt"><i style="width:${f * 100}%;background:${c}"></i></span><span class="mv">${value}</span></div>`;
 
-/** The plugin's header: logo, name, preset selector and IN/OUT meters. */
-function header(name: string) {
+/** The plugin's header: logo, name, preset selector and IN/OUT meters, or `readout` in their
+ *  place (a MIDI effect shows its notes). */
+function header(name: string, readout?: string) {
+  const right = readout ?? `<span class="io mono mu" style="margin-left:auto">IN</span><span class="mt io-m"><i style="width:88%;background:var(--mu)"></i></span>
+<span class="io mono mu">OUT</span><span class="mt io-m"><i style="width:82%;background:var(--me)"></i></span>`;
   return `<div class="hd"><svg class="logo" viewBox="0 0 24 16" width="18" height="12"><path d="M2 14 6 3l5 9 4-9 3 11" stroke="var(--ac)" stroke-width="2.6" fill="none" stroke-linejoin="round" stroke-linecap="round"/></svg>
 <b class="nm">${name}</b><span class="mu by">by Machai</span>
 <div class="preset"><span>‹</span><span class="pv-name"><span class="mu">Init /</span> Default</span><span>›</span></div>
-<span class="io mono mu" style="margin-left:auto">IN</span><span class="mt io-m"><i style="width:88%;background:var(--mu)"></i></span>
-<span class="io mono mu">OUT</span><span class="mt io-m"><i style="width:82%;background:var(--me)"></i></span></div>`;
+${right}</div>`;
 }
 
 const footer = `<div class="ft"><span class="mono" style="color:var(--mo)">Double-click a knob to reset it · Shift-drag for fine control</span><span class="mono mu">Theme: <span class="tx" data-theme-name>Machai</span></span></div>`;
@@ -636,6 +638,86 @@ ${outputPanel(knob('Width', '100%', 1) + knob('Output', '0.0 dB', 0.67))}
   return { id: 'trance-gate', width: 960, height: 560, html };
 }
 
+// ---- Arpeggiator ----------------------------------------------------------------------
+
+function arpeggiator(): Preview {
+  // A held C major seventh, Up over two octaves, on sixteen steps with two rests, two
+  // repeated steps, a tie and two octave shifts.
+  const held = [60, 64, 67, 71];
+  const order = [0, 12].flatMap((o) => held.map((n) => n + o));
+  const accents = [1, 0.55, 0.8, 0.6];
+  const steps = Array.from({ length: 16 }, (_, i) => ({
+    on: i !== 5 && i !== 13, vel: accents[i % 4], rep: i === 3 ? 2 : i === 11 ? 3 : 1,
+    oct: i === 7 ? 1 : i === 15 ? -1 : 0, tie: i === 10,
+  }));
+  const playing = 4;
+  const name = (n: number) => `${['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'][n % 12]}${Math.floor(n / 12) - 2}`;
+
+  // The roll: what the steps play, as notes over pitch.
+  const W = 640, H = 300, lo = 56, hi = 93, rows = hi - lo + 1, rh = H / rows, col = W / 16;
+  const y = (n: number) => H - (n - lo + 1) * rh;
+  let roll = '';
+  for (let n = lo; n <= hi; n++) {
+    if ([1, 3, 6, 8, 10].includes(n % 12)) roll += `<rect x="0" y="${f1(y(n))}" width="${W}" height="${f1(rh)}" fill="#000" fill-opacity="0.18"/>`;
+    if (held.includes(n)) roll += `<rect x="0" y="${f1(y(n))}" width="${W}" height="${f1(rh)}" fill="var(--ac)" fill-opacity="0.07"/>`;
+    if (n % 12 === 0) roll += hline(y(n) + rh, W);
+  }
+  for (let i = 1; i < 16; i++) roll += `<line x1="${f1(i * col)}" y1="0" x2="${f1(i * col)}" y2="${H}" stroke="${i % 4 ? 'var(--bs)' : 'var(--bd)'}" vector-effect="non-scaling-stroke"/>`;
+  roll += `<rect x="${f1(playing * col)}" y="0" width="${f1(col)}" height="${H}" fill="var(--tx)" fill-opacity="0.05"/><line x1="${f1(playing * col + col * 0.4)}" y1="0" x2="${f1(playing * col + col * 0.4)}" y2="${H}" stroke="var(--tx)" stroke-opacity="0.5" vector-effect="non-scaling-stroke"/>`;
+  let k = 0, now = 0;
+  steps.forEach((s, i) => {
+    if (!s.on) return;
+    const note = order[k++ % order.length] + 12 * s.oct;
+    if (i === playing) now = note;
+    const part = col / s.rep;
+    for (let r = 0; r < s.rep; r++) {
+      const w = s.tie ? part : part * 0.5;
+      const v = s.vel * Math.pow(0.7, r);
+      roll += `<rect x="${f1(i * col + r * part + 1)}" y="${f1(y(note) + 0.5)}" width="${f1(Math.max(2, w - (s.rep > 1 ? 2 : 1)))}" height="${f1(rh - 1)}" rx="1.5" fill="${s.rep > 1 ? 'var(--mo)' : 'var(--ac)'}" fill-opacity="${(0.45 + 0.55 * v).toFixed(2)}"/>`;
+    }
+  });
+  const rollLabels = [60, 72, 84].map((n) => `<span class="gl" style="right:6px;top:calc(${f1((y(n) / H) * 100)}% - 12px)">${name(n)}</span>`).join('')
+    + [1, 2, 3].map((b) => `<span class="gl" style="left:calc(${b * 25}% + 5px);top:5px">${b + 1}</span>`).join('');
+
+  // The steps: velocity bars, repeat markers, the tie and the octave row.
+  let cells = '';
+  steps.forEach((s, i) => {
+    let inner = s.on ? `<i style="position:absolute;left:12%;right:12%;top:7px;height:4px;border-radius:2px;background:${s.rep > 1 ? 'var(--mo)' : 'var(--bd)'}"></i>` : '';
+    if (!s.on) inner += `<i style="position:absolute;left:12%;right:12%;bottom:22px;height:4px;border-radius:2px;background:var(--el)"></i>`;
+    else for (let r = 0; r < s.rep; r++) {
+      const w = 76 / s.rep;
+      inner += `<i style="position:absolute;left:calc(12% + ${f1(r * w)}% + ${r}px);width:calc(${f1(w)}% - ${s.rep > 1 ? 2 : 0}px);bottom:22px;height:calc((100% - 46px) * ${s.vel});border-radius:2px;background:var(--ac);opacity:${i === playing ? 1 : (0.55 + 0.4 * s.vel).toFixed(2)}"></i>`;
+    }
+    if (s.tie) inner += `<i style="position:absolute;left:50%;width:100%;bottom:calc(22px + (100% - 46px) * ${s.vel} + 5px);height:4px;border:2px solid var(--tx);border-bottom:0;opacity:0.75;z-index:1"></i>`;
+    const oct = s.oct ? `<span class="gl" style="left:0;right:0;text-align:center;bottom:4px;color:var(--mo)">${s.oct > 0 ? '+' : '−'}${Math.abs(s.oct)}</span>` : `<span class="gl" style="left:0;right:0;text-align:center;bottom:4px;color:var(--bd)">·</span>`;
+    const beat = i % 4 === 0 && i ? 'border-left:1px solid var(--bd);' : '';
+    cells += `<div style="position:relative;flex:1;${beat}${i === playing ? 'background:color-mix(in srgb, var(--tx) 5%, transparent);' : ''}">${inner}${oct}</div>`;
+  });
+
+  // The order: one pass of it, joined, the first note white.
+  const OW = 250, OH = 100;
+  const ox = (i: number) => 10 + (i / (order.length - 1)) * (OW - 20);
+  const oy = (n: number) => OH - 10 - ((n - 60) / (83 - 60)) * (OH - 20);
+  const opts: [number, number][] = order.map((n, i) => [ox(i), oy(n)]);
+  let os = `<path d="${path(opts)}" stroke="var(--ac)" stroke-opacity="0.6" stroke-width="1.5" fill="none" vector-effect="non-scaling-stroke"/>`;
+  const dots = opts.map(([x, yy], i) => `<i style="position:absolute;left:${f1((x / OW) * 100)}%;top:${f1((yy / OH) * 100)}%;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:${i ? 'var(--ac)' : 'var(--tx)'}"></i>`).join('');
+  const row = (label: string, body: string) => `<div class="row" style="gap:8px;padding:0 12px"><span class="mu" style="width:56px;flex:none">${label}</span><div style="flex:1;min-width:0;display:flex">${body}</div></div>`;
+
+  const chip = (t: string, on = false) => `<span class="mono" style="font-size:11px;padding:1px 5px;border-radius:3px;background:${on ? 'color-mix(in srgb, var(--ac) 18%, transparent)' : 'var(--el)'};color:${on ? 'var(--ac)' : 'var(--tx)'}">${t}</span>`;
+  const readout = `<span class="row mono mu" style="margin-left:auto;gap:6px;font-size:11px">HELD<span class="row" style="gap:4px">${held.map((n) => chip(name(n))).join('')}</span><span style="margin-left:4px">PLAYING</span>${chip(name(now), true)}</span>`;
+
+  const html = `${header('Arpeggiator', readout)}
+<div class="bd" style="display:grid;grid-template-columns:1fr 270px;gap:13px"><div class="col">
+${panel('Notes', `<div class="pb" style="padding:10px;flex:1;display:flex;min-height:0"><div class="gw" style="flex:1">${fillWell(W, H, roll)}${rollLabels}</div></div>`, { sub: 'what it plays from the notes you hold', right: `<span class="row" style="gap:8px"><span class="mu">Restart</span>${seg(['Note', 'Loop', 'Off'], 1)}<span class="mu" style="margin-left:4px">Hold</span>${toggle(false)}</span>`, style: 'flex:1;display:flex;flex-direction:column' })}
+${panel('Steps', `<div class="pb" style="padding:10px;flex:none"><div class="gw" style="height:118px"><div class="well" style="position:absolute;inset:0;display:flex">${cells}</div></div></div>`, { sub: 'click to rest, drag for velocity, ⌥-click to tie; the marker repeats', right: selector('16', 70), style: 'flex:none' })}
+</div><div class="col">
+${panel('Order', `<div style="display:flex;flex-direction:column;gap:8px;padding-top:10px">${row('Order', selector('Up', 172))}${row('Octaves', seg(['1', '2', '3', '4'], 1, 'full'))}</div><div class="pb" style="padding:10px;flex:1;display:flex;min-height:0"><div class="gw" style="flex:1">${fillWell(OW, OH, os)}${dots}</div></div>`, { style: 'flex:1;display:flex;flex-direction:column' })}
+${panel('Rhythm', `<div class="knobs" style="padding:10px 0">${knob('Rate', '1/16', 0.8)}${knob('Gate', '50%', 0.47)}${knob('Swing', '0%', 0)}</div>`, { right: seg(['Free', 'Sync'], 1), style: 'flex:none' })}
+${panel('Feel', `<div class="knobs" style="padding:10px 0">${knob('Velocity', '100%', 1, { c: 'var(--mo)' })}${knob('Fade', '30%', 0.3, { c: 'var(--mo)' })}${knob('Humanize', '0%', 0, { c: 'var(--mo)' })}</div>`, { c: 'var(--mo)', style: 'flex:none' })}
+</div></div>${footer}`;
+  return { id: 'arpeggiator', width: 960, height: 560, html };
+}
+
 // ---- Machai ---------------------------------------------------------------------------
 
 function machai(): Preview {
@@ -708,4 +790,4 @@ ${osc(1, true)}${osc(2, false)}${osc(3, false)}${filter}
   return { id: 'machai', width: 1200, height: 704, html };
 }
 
-export const previews: Preview[] = [machai(), phaser(), sidechain(), eq(), delay(), reverb(), gate(), chorus(), compressor(), limiter(), flanger(), tranceGate()];
+export const previews: Preview[] = [machai(), arpeggiator(), phaser(), sidechain(), eq(), delay(), reverb(), gate(), chorus(), compressor(), limiter(), flanger(), tranceGate()];
