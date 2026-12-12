@@ -1,5 +1,5 @@
-// What each effect's page says. The name, colours, summary, screenshot and downloads come
-// from plugins.ts and the releases.
+// What each plugin's page says: every plugin but Synth, which has a page of its own. The name,
+// colours, summary, screenshot and downloads come from plugins.ts and the releases.
 
 export interface Effect {
   /** For search results and link previews. */
@@ -10,6 +10,10 @@ export interface Effect {
   logic: string;
   /** The free libraries made for it. */
   libraries: string[];
+  /** In place of the line about the sound browser, for a plugin without one. */
+  browser?: string;
+  /** More screenshots, under the first: another page of the plugin, say. */
+  shots?: { src: string; size: [number, number]; alt: string }[];
 }
 
 export const effects: Record<string, Effect> = {
@@ -144,5 +148,96 @@ export const effects: Record<string, Effect> = {
     ],
     logic: 'In Logic, choose Audio Units › Machai › Arpeggiator in a software instrument channel’s MIDI FX slot. The steps follow Logic’s tempo and lock to the beat while it plays.',
     libraries: [],
+  },
+  granular: {
+    description: 'Granular by Machai, a free granular synth for macOS: AU, VST3 and CLAP.',
+    features: [
+      { lead: 'See the grains:', text: 'the sample is drawn large, with every grain playing over it as loud as it is right now, and the stretch they may start from shaded either side of the position.' },
+      { lead: 'Shape the cloud:', text: 'position, spray, size from 5 ms to a second, density from 1 to 200 grains a second or in time with your song, pitch, random detune, stereo spread and how many play backwards, in Hann, triangle, Tukey or rectangle windows with skew.' },
+      { lead: 'Any sample:', text: 'drop a WAV or AIFF on the window or click Import, then freeze it where it is or let the position travel through it as a note holds. With none loaded, it plays a pad of its own.' },
+      { lead: 'The rest of a synth:', text: 'a filter the grains can go through or skip, three envelopes, four LFOs and an eight-slot matrix you fill by dragging a source onto a knob, then distortion, chorus, delay and reverb. Up to 16 voices.' },
+    ],
+    logic: 'In Logic, choose AU Instruments › Machai › Granular on a software instrument track. The project keeps the path to your sample rather than a copy of it, so leave the file where it is.',
+    libraries: [],
+  },
+  'drum-machine': {
+    description: 'Drum Machine by Machai, a free drum machine and sampler for macOS: AU, VST3 and CLAP.',
+    features: [
+      { lead: 'The whole beat on one grid:', text: 'a row for each of the eight pads and a column for each step. Click a step to play it, drag it up or down for its velocity, and repeat any step up to four times under the grid.' },
+      { lead: 'Synthesised or sampled:', text: 'each pad is one of ten drum voices (909 and 808 kicks, snare, clap, hats, toms, rim and cowbell) with tune, decay, pitch sweep, click, drive, tone and noise, or a WAV of your own, saved inside the project and the kit.' },
+      { lead: 'Four patterns', text: 'of up to 32 steps, which your song can switch between, with swing, and rows that can loop over lengths of their own against the others. The steps follow the song while it plays.' },
+      { lead: 'A mixer and effects:', text: 'a fader, pan, mute and solo for each pad, a send to a ping-pong delay into a reverb, and drive and a glue compressor on the master. The hats choke each other.' },
+    ],
+    logic: 'In Logic, choose AU Instruments › Machai › Drum Machine on a software instrument track. The steps follow Logic’s tempo while it plays; to play the pads from a region instead, use the General MIDI drum notes, C1 for the kick and D1 for the snare.',
+    libraries: [],
+  },
+  drive: {
+    description: 'Drive by Machai, a free saturation and distortion effect for macOS: AU, VST3 and CLAP.',
+    features: [
+      { lead: 'One setting, drawn three ways:', text: 'the curve, with a dot to drag to drive harder and a white dot where your signal peaks; the waveform before and after; and the harmonics it adds.' },
+      { lead: 'Seven shapes:', text: 'tape, tube, clip, diode, fold, fuzz, and a crush of bits and rate, each with a character that changes how it bends, and a bias for warmer, even harmonics.' },
+      { lead: 'It answers how you play:', text: 'Bloom drives harder as notes hold, and Sag lowers the headroom when you hit it hard, like an amp running out of power.' },
+      { lead: 'Before and after:', text: 'a low and high cut shape what goes in, a tone tilt and an air shelf what comes out. It runs at four times the sample rate so the top end stays clean, and auto gain keeps the level steady as you drive it.' },
+    ],
+    logic: 'In Logic, choose Audio Units › Machai › Drive in a channel’s Audio FX slot. Logic allows for its small delay, 31 samples, on its own.',
+    libraries: [],
+  },
+  analyzer: {
+    description: 'Analyzer by Machai, a free spectrum, loudness and stereo analyzer for macOS: AU, VST3 and CLAP.',
+    features: [
+      { lead: 'The spectrum', text: 'from 20 Hz to 20 kHz, fast or slow, with peaks that hold and fall, and a tilt of up to 6 dB an octave so a balanced mix reads flat. Hover it to read a frequency and its level.' },
+      { lead: 'Against a reference:', text: 'another track on the sidechain, drawn behind yours, or a snapshot of this one that Hold keeps with the project, to compare before and after.' },
+      { lead: 'Loudness for streaming:', text: 'momentary, short-term and integrated loudness in LUFS, true peak and range, with the last 30 seconds against a streaming, CD or film target.' },
+      { lead: 'The stereo image:', text: 'a vectorscope, the width in each octave, and how alike left and right are, so you see a mix that will fall apart in mono. It changes nothing, so it can go anywhere.' },
+    ],
+    logic: 'In Logic, choose Audio Units › Machai › Analyzer in a channel’s Audio FX slot, or last on the Stereo Out to see the whole mix. To compare with a reference track, choose that track in the Side Chain menu at the top of the plugin window.',
+    libraries: [],
+  },
+  gain: {
+    description: 'Gain by Machai, a free gain and stereo utility for macOS: AU, VST3 and CLAP.',
+    features: [
+      { lead: 'One big knob', text: 'over ±12, ±24 or ±48 dB, with meters in and out for each side. Shift drags it finely, and scrolling nudges it by half a dB.' },
+      { lead: 'Stereo tools:', text: 'width from mono to twice as wide, pan, bass mono below a frequency you choose, phase flip for either side, swap, mono, DC cut and mute.' },
+      { lead: 'Match loudness', text: 'listens for five seconds and sets the gain so what comes out is as loud as what went in, after the stereo tools have changed it.' },
+      { lead: 'Small enough for every track:', text: 'a compact window, and everything glides, so nothing clicks. It adds no delay.' },
+    ],
+    logic: 'In Logic, choose Audio Units › Machai › Gain in a channel’s Audio FX slot: first to set the level going in, or last to set it going out.',
+    libraries: [],
+  },
+  tuner: {
+    description: 'Tuner by Machai, a free guitar, bass and chromatic tuner for macOS: AU, VST3 and CLAP.',
+    features: [
+      { lead: 'Read it from across the room:', text: 'the note, big, with how many cents flat or sharp and its frequency, and a needle over ±50 cents. Each string ticks once it has stayed in tune for half a second.' },
+      { lead: 'A strobe for fine work:', text: 'four bands drift left when you’re flat and right when you’re sharp, at a speed you choose, and stand still when you’re in tune.' },
+      { lead: 'Sixteen tunings', text: 'for guitar (standard, drop D and C, DADGAD, open G, D and E), bass (four and five strings, drop D), ukulele (standard, low G and baritone), violin, viola and cello, or chromatic for any note. A4 from 430 to 450 Hz, and Transpose, ±12 semitones, for an instrument tuned down.' },
+      { lead: 'Mute output', text: 'silences the track while you tune a live instrument. Otherwise the sound passes through untouched, with no latency, so it can stay on the channel.' },
+    ],
+    logic: 'In Logic, choose Audio Units › Machai › Tuner first in the Audio FX slots of the track your instrument comes in on, and pick the tuning at the top of the window.',
+    libraries: [],
+    browser: 'Its tunings open from the top of the window, where the other Machai plugins keep their sounds.',
+  },
+  vocoder: {
+    description: 'Vocoder by Machai, a free vocoder with its own synth for macOS: AU, VST3 and CLAP.',
+    features: [
+      { lead: 'See every band:', text: '16, 24 or 32 of them, each drawn live with how much voice comes in behind what goes out. Drag the graph sideways to shift the formants up to 12 semitones, from a giant to a chipmunk.' },
+      { lead: 'Its own synth', text: 'plays the chord you hold: eight voices that morph from saw to square, with one to seven detuned oscillators each, noise, glide and octave. Or put any track on the sidechain and make that the carrier.' },
+      { lead: 'No notes, still singing:', text: 'Robot follows the voice’s own pitch when nothing is held, or set it silent. Latch holds a chord until you play the next.' },
+      { lead: 'Shape the voice:', text: 'attack and release for how fast the bands follow it, sibilance to let the S’s and T’s through so the words stay clear, and emphasis for more of the highs. Then formant, width and mix on the way out.' },
+    ],
+    logic: 'In Logic, make a software instrument track and choose AU MIDI-controlled Effects › Machai › Vocoder in its instrument slot. Choose your vocal track in the Side Chain menu at the top of the plugin window, then play or record the chords on the instrument track; Vocoder’s own synth plays them.',
+    libraries: [],
+    browser: 'Its sounds open from the browser at the top of the window, the same one every Machai plugin has, with two sets made for it, Classic and Character, there from the first time you open it.',
+  },
+  tune: {
+    description: 'Tune by Machai, free pitch correction for vocals for macOS, live or note by note: AU, VST3 and CLAP.',
+    features: [
+      { lead: 'Auto corrects live:', text: 'it finds the pitch and how sure it is of it, so breaths and noise pass untouched, and pulls it to the nearest note of your key and scale. Click a key to leave that note out. Or play MIDI notes to be the scale, or the exact note to sing.' },
+      { lead: 'Natural to robotic:', text: 'Speed from a gentle pull to the hard, robotic effect at 0 ms, with amount and humanize, so long notes drift a little. Keep some of the singer’s vibrato or add your own, and move the formant on its own so the voice keeps its character.' },
+      { lead: 'See what it does:', text: 'what was sung and what comes out are drawn live over the last 4, 8 or 16 seconds, note names up the side.' },
+      { lead: 'Manual edits a take:', text: 'record the vocal while the song plays and Tune splits it into notes. Drag them up or down, stretch or split them, and give each its own centre, drift, vibrato, formant and level; the edited take plays back in its place, in time with the song. Takes are kept as files, and the edits are saved with the project.' },
+    ],
+    logic: 'In Logic, choose Audio Units › Machai › Tune in your vocal track’s Audio FX slot. Logic allows for its delay, about 18 ms with Voice on Alto, on its own. For the MIDI Scale and Pitch modes, insert it as a MIDI-controlled effect instead and send it a track’s notes.',
+    libraries: [],
+    shots: [{ src: '/images/plugins/tune/manual.png', size: [2400, 1408], alt: 'Tune’s Manual page: a recorded take split into notes to drag into place' }],
   },
 };

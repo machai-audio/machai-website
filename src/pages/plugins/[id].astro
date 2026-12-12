@@ -13,9 +13,11 @@ const p = plugins.find((x) => x.id === id)!;
 const e = effects[id!];
 const number = p.number;
 const fullName = `${p.name} by Machai`;
-// A MIDI effect goes before an instrument, in the DAWs that take MIDI effect plugins.
+// A MIDI effect goes before an instrument, in the DAWs that take MIDI effect plugins; an
+// instrument goes on an instrument track.
 const midi = p.kind === 'MIDI effect';
-const where = midi ? 'with your MIDI effects, under Machai: put it before an instrument' : 'with your effects, under Machai';
+const instrument = p.section === 'instruments';
+const where = midi ? 'with your MIDI effects, under Machai: put it before an instrument' : instrument ? 'with your instruments, under Machai' : 'with your effects, under Machai';
 const formats = [
   { id: 'au', name: 'AU', daws: midi ? 'Logic' : 'Logic, GarageBand', last: e.logic },
   { id: 'vst3', name: 'VST3', daws: midi ? 'Reaper, Bitwig' : 'Ableton, Cubase, FL Studio', last: `Restart your DAW or rescan plugins in its settings. ${p.name} shows up ${where}.` },
@@ -47,6 +49,7 @@ const formats = [
       </div>
     </div>
     <img src={p.screenshot} alt={`The ${fullName} editor in its own theme`} width={p.screenshotSize?.[0]} height={p.screenshotSize?.[1]} class="shot" />
+    {e.shots?.map((x) => <img src={x.src} alt={x.alt} width={x.size[0]} height={x.size[1]} loading="lazy" decoding="async" class="shot more" />)}
   </div>
 
   <section class="section rule split">
@@ -54,7 +57,7 @@ const formats = [
     <div class="body two">
       <div class="soft text">
         {e.features.map((f) => <p><strong>{f.lead}</strong> {f.text}</p>)}
-        <p>Its sounds open from the browser at the top of the window, the same one every Machai plugin has, and save into folders of your own.</p>
+        <p>{e.browser ?? 'Its sounds open from the browser at the top of the window, the same one every Machai plugin has, and save into folders of your own.'}</p>
       </div>
       <dl>
         <dt>Requires</dt><dd>macOS 11 or later, Apple silicon or Intel</dd>
@@ -130,6 +133,7 @@ const formats = [
   .small { font-size: 13px; }
   .get { margin-left: auto; align-self: center; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
   .shot { border-radius: var(--radius); }
+  .shot.more { margin-top: 16px; }
   .two { display: flex; flex-wrap: wrap; gap: 32px 48px; }
   .text { flex: 2 1 420px; max-width: 620px; }
   .text p { margin: 0 0 14px; }
