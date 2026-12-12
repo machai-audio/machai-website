@@ -15,7 +15,7 @@ const initial = plugins.findIndex((p) => p.status === 'released');
         <>
         {family && (
           <div class="family">
-            <span class="mono muted num">{String(family.first).padStart(2, '0')}–{String(family.first + 8).padStart(2, '0')}</span>
+            <span class="mono muted num">{family.first === 0 ? '00' : `${String(family.first).padStart(2, '0')}–${String(family.first + 8).padStart(2, '0')}`}</span>
             <span class="mono small">{family.name}</span>
           </div>
         )}
@@ -55,11 +55,11 @@ const initial = plugins.findIndex((p) => p.status === 'released');
   <section class="section rule split page-end" id="numbering">
     <h2 class="side display h-md">How they’re numbered</h2>
     <div class="body">
-      <p class="soft intro">Every plugin keeps one number. The first digit is its family, in the order a sound is made and passes along a channel: an instrument and the notes it plays come first, then the sound is tuned, cleaned up, coloured, put in a space and mastered. Analysis and utility tools come last because they can go anywhere. The second digit is a plugin’s place in its family, so each family has room for nine and nothing is renumbered when a new plugin arrives.</p>
+      <p class="soft intro">Every plugin keeps one number. The first digit is its family, in the order a sound is made and passes along a channel: an instrument and the notes it plays come first, then the sound is tuned, cleaned up, coloured, put in a space and mastered. Analysis and utility tools come last because they can go anywhere. Machai itself, the DAW they’ll all live in, keeps 00. The second digit is a plugin’s place in its family, so each family has room for nine and nothing is renumbered when a new plugin arrives.</p>
       <dl class="families">
         {sections.map((x) => (
           <div>
-            <dt><span class="mono">{String(x.first).padStart(2, '0')}–{String(x.first + 8).padStart(2, '0')}</span> {x.name}</dt>
+            <dt><span class="mono">{x.first === 0 ? '00' : `${String(x.first).padStart(2, '0')}–${String(x.first + 8).padStart(2, '0')}`}</span> {x.name}</dt>
             <dd class="muted">{x.about} {plugins.filter((p) => p.section === x.id).map((p) => p.name).join(', ')}.</dd>
           </div>
         ))}

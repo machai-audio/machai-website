@@ -8,6 +8,7 @@ import { releasesOf, type Release } from './releases';
 /** The families the suite is ordered and numbered by: instruments first, then the notes they play, then effects
  * in the order a sound passes through them. Each has ten numbers, 01–09, 11–19 and so on. */
 export const sections = [
+  { id: 'daw', name: 'DAW', first: 0, about: 'Where the plugins come together into songs. Reserved for later.' },
   { id: 'instruments', name: 'Instruments', first: 1, about: 'Where a sound starts: synths, samplers and drum machines.' },
   { id: 'midi', name: 'MIDI', first: 11, about: 'Tools that play, shape and pattern the notes an instrument plays.' },
   { id: 'pitch', name: 'Pitch and time', first: 21, about: 'Getting the notes right: tuning, pitch shifting and changing timing.' },
@@ -56,17 +57,26 @@ export interface Plugin {
 const declared: Plugin[] = [
   {
     id: 'machai',
-    section: 'instruments',
+    section: 'daw',
     name: 'Machai',
     byMachai: false,
+    kind: 'DAW',
+    status: 'planned',
+    summary: 'A DAW for making whole songs with the Machai plugins. Reserved for later.',
+  },
+  {
+    id: 'synth',
+    section: 'instruments',
+    name: 'Synth',
+    byMachai: true,
     kind: 'Wavetable synth',
     status: 'released',
     colors: ['#c6f05a', '#62d2ff'],
     summary:
       'Three wavetable oscillators, a filter, three envelopes, four LFOs, a 16-slot mod matrix and nine effects, on one screen.',
     formats: ['AU', 'VST3', 'CLAP'],
-    page: '/plugins/machai',
-    screenshot: '/images/plugins/machai/oscillators.png',
+    page: '/plugins/synth',
+    screenshot: '/images/plugins/synth/oscillators.png',
     screenshotSize: [2400, 1408],
   },
   {
@@ -77,7 +87,7 @@ const declared: Plugin[] = [
     byMachai: true,
     kind: 'Granular synth',
     status: 'planned',
-    summary: 'A granular synth with the same interface as Machai: play sounds back as clouds of tiny grains.',
+    summary: 'A granular synth with the same interface as Synth: play sounds back as clouds of tiny grains.',
   },
   {
     id: 'drum-machine',
@@ -87,7 +97,7 @@ const declared: Plugin[] = [
     byMachai: true,
     kind: 'Drum machine',
     status: 'planned',
-    summary: 'A drum machine with the same interface as Machai: synthesised and sampled kits, and a step sequencer.',
+    summary: 'A drum machine with the same interface as Synth: synthesised and sampled kits, and a step sequencer.',
   },
   {
     id: 'arpeggiator',
@@ -111,7 +121,7 @@ const declared: Plugin[] = [
     byMachai: true,
     kind: 'Pitch correction',
     status: 'planned',
-    summary: 'Pitch correction for vocals with the same interface as Machai, from natural tuning to the hard, robotic effect.',
+    summary: 'Pitch correction for vocals with the same interface as Synth, from natural tuning to the hard, robotic effect.',
   },
   {
     id: 'gate',
@@ -177,7 +187,7 @@ const declared: Plugin[] = [
     byMachai: true,
     kind: 'Effect',
     status: 'planned',
-    summary: 'A drive and saturation effect with the same interface as Machai.',
+    summary: 'A drive and saturation effect with the same interface as Synth.',
   },
   {
     id: 'chorus',
@@ -236,6 +246,16 @@ const declared: Plugin[] = [
     screenshotSize: [1920, 1120],
   },
   {
+    id: 'vocoder',
+    colors: ['#ffb000', '#5df25d'],
+    section: 'colour',
+    name: 'Vocoder',
+    byMachai: true,
+    kind: 'Effect',
+    status: 'planned',
+    summary: 'A vocoder with the same interface as Synth: play chords and a voice sings them, through its own synth or any sound on the sidechain.',
+  },
+  {
     id: 'delay',
     colors: ['#2ec4b6', '#ffb547'],
     section: 'space',
@@ -285,7 +305,7 @@ const declared: Plugin[] = [
     kind: 'Analysis',
     status: 'planned',
     colors: ['#b8f2e6', '#5e60ce'],
-    summary: 'An analyzer with the same interface as Machai: spectrum, loudness and stereo width, to check a sound or a mix.',
+    summary: 'An analyzer with the same interface as Synth: spectrum, loudness and stereo width, to check a sound or a mix.',
   },
   {
     id: 'gain',
@@ -295,7 +315,17 @@ const declared: Plugin[] = [
     byMachai: true,
     kind: 'Effect',
     status: 'planned',
-    summary: 'A gain utility with the same interface as Machai.',
+    summary: 'A gain utility with the same interface as Synth.',
+  },
+  {
+    id: 'tuner',
+    colors: ['#4ade80', '#f87171'],
+    section: 'utility',
+    name: 'Tuner',
+    byMachai: true,
+    kind: 'Utility',
+    status: 'planned',
+    summary: 'A tuner you can read from across the room: the note big, how many cents off, and the strings left to tune, with a strobe for fine work and a mute to tune silently.',
   },
 ];
 

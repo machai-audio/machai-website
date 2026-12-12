@@ -3,28 +3,28 @@ import Base from '../../layouts/Base.astro';
 import { plugins } from '../../data/plugins';
 import { formatDate } from '../../data/releases';
 
-const p = plugins.find((x) => x.id === 'machai')!;
+const p = plugins.find((x) => x.id === 'synth')!;
 const formats = [
   {
-    id: 'au', name: 'AU', daws: 'Logic, GarageBand', file: 'Machai.component', folder: '~/Library/Audio/Plug-Ins/Components',
-    last: 'In Logic, choose AU Instruments › Machai on a software instrument track. If it isn’t listed, rescan it in Logic Pro › Settings › Plug-in Manager.',
+    id: 'au', name: 'AU', daws: 'Logic, GarageBand', file: 'Synth by Machai.component', folder: '~/Library/Audio/Plug-Ins/Components',
+    last: 'In Logic, choose AU Instruments › Machai › Synth on a software instrument track. If it isn’t listed, rescan it in Logic Pro › Settings › Plug-in Manager.',
   },
   {
-    id: 'vst3', name: 'VST3', daws: 'Ableton, Cubase, FL Studio', file: 'Machai.vst3', folder: '~/Library/Audio/Plug-Ins/VST3',
-    last: 'Restart your DAW or rescan plugins in its settings. Machai shows up with your instruments.',
+    id: 'vst3', name: 'VST3', daws: 'Ableton, Cubase, FL Studio', file: 'Synth by Machai.vst3', folder: '~/Library/Audio/Plug-Ins/VST3',
+    last: 'Restart your DAW or rescan plugins in its settings. Synth shows up with your instruments, under Machai.',
   },
   {
-    id: 'clap', name: 'CLAP', daws: 'Bitwig, Reaper', file: 'Machai.clap', folder: '~/Library/Audio/Plug-Ins/CLAP',
-    last: 'Restart your DAW or rescan plugins in its settings. Machai shows up with your instruments.',
+    id: 'clap', name: 'CLAP', daws: 'Bitwig, Reaper', file: 'Synth by Machai.clap', folder: '~/Library/Audio/Plug-Ins/CLAP',
+    last: 'Restart your DAW or rescan plugins in its settings. Synth shows up with your instruments, under Machai.',
   },
 ];
 ---
-<Base title="Machai" description="Machai, a free wavetable synth for macOS: AU, VST3 and CLAP.">
+<Base title="Synth by Machai" description="Synth by Machai, a free wavetable synth for macOS: AU, VST3 and CLAP.">
   <div style={`--accent:${p.colors![0]}`}>
   <div class="rule-top" style={`--a:${p.colors![0]};--b:${p.colors![1]}`}>
     <div class="head">
       <a href="/plugins" class="mono muted num">{p.number}</a>
-      <h1 class="display giant">Machai</h1>
+      <h1 class="display giant">Synth</h1>
       <div class="meta">
         <span class="kind"><span class="dots" aria-hidden="true"><span style="background:var(--a)"></span><span style="background:var(--b)"></span></span>{p.kind}</span>
         <span class="mono small">{p.released ? `v${p.version} · released ${formatDate(p.released)}` : 'coming soon'}</span>
@@ -43,7 +43,7 @@ const formats = [
         )}
       </div>
     </div>
-    <img src={p.screenshot} alt="The Machai editor in the Machai theme" width={p.screenshotSize?.[0]} height={p.screenshotSize?.[1]} class="shot" />
+    <img src={p.screenshot} alt="The Synth editor in the Machai theme" width={p.screenshotSize?.[0]} height={p.screenshotSize?.[1]} class="shot" />
   </div>
 
   <section class="section rule split">

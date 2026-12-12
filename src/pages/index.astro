@@ -7,7 +7,7 @@ import { formatDate, releases } from '../data/releases';
 const out = released.filter((p) => p.version).length;
 const soon = released.length - out;
 const planned = plugins.length - released.length;
-const machai = plugins.find((p) => p.id === 'machai')!;
+const synth = plugins.find((p) => p.id === 'synth')!;
 // The five newest releases, linked to their plugin's page where there is one.
 const latest = releases.slice(0, 5);
 const pageOf = (id: string) => plugins.find((p) => p.id === id)?.page;
@@ -83,7 +83,7 @@ const pageOf = (id: string) => plugins.find((p) => p.id === id)?.page;
   <section class="section rule identity">
     <div class="identity-text">
       <h2 class="display h-md">Instantly identifiable</h2>
-      <p class="muted">Every Machai plugin shares the same calm greys and layout, then makes them its own with a pair of colours. In a busy session you know which window is which before you read a word. {machai.name}'s are lime and aqua.</p>
+      <p class="muted">Every Machai plugin shares the same calm greys and layout, then makes them its own with a pair of colours. In a busy session you know which window is which before you read a word. {synth.name}'s are lime and aqua.</p>
     </div>
     <ul class="swatches" id="swatches" aria-label="Each plugin's colours">
       {plugins.map((p) => (

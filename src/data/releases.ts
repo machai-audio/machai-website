@@ -2,13 +2,13 @@
 // runs every six hours, so a new release shows up within that). Drafts aren't public, so
 // they don't appear until they're published.
 //
-// Tags are `<plugin>-v<version>` (Machai 0.1.0 was `v0.1.0`, before there were others).
+// Tags are `<plugin>-v<version>` (the synth's first, `v0.1.0`, came before there were others).
 // Each release's installer is its `.pkg` asset.
 
 const REPO = 'machai-audio/machai-releases';
 
 export interface Release {
-  /** Plugin id: "machai", "eq"… */
+  /** Plugin id: "synth", "eq"… */
   plugin: string;
   version: string;
   /** "Machai 0.1.0", as the release is titled. */
@@ -50,7 +50,7 @@ function firstParagraph(body: string): string {
 function parse(r: GitHubRelease): Release | undefined {
   const tag = /^(?:([a-z0-9-]+)-)?v(\d+\.\d+\.\d+.*)$/.exec(r.tag_name);
   if (!tag || r.draft || r.prerelease || !r.published_at) return undefined;
-  const plugin = tag[1] ?? 'machai';
+  const plugin = tag[1] ?? 'synth';
   const pkg = r.assets.find((a) => a.name.endsWith('.pkg'));
   return {
     plugin,

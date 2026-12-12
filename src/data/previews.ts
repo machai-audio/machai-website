@@ -787,7 +787,7 @@ ${osc(1, true)}${osc(2, false)}${osc(3, false)}${filter}
 <div style="grid-column:span 4;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">${envelope}${lfo}${channels}</div></div>
 <div class="kb">${keys}</div>
 <div class="ft"><span class="mono mu">Poly 16 · Glide 0 ms <span style="color:var(--mo);margin-left:10px">Double-click a knob to reset it · Shift-drag for fine control</span></span><span class="mono mu">Theme: <span class="tx" data-theme-name>Machai</span></span></div>`;
-  return { id: 'machai', width: 1200, height: 704, html };
+  return { id: 'synth', width: 1200, height: 704, html };
 }
 
 export const previews: Preview[] = [machai(), arpeggiator(), phaser(), sidechain(), eq(), delay(), reverb(), gate(), chorus(), compressor(), limiter(), flanger(), tranceGate()];

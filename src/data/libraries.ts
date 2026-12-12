@@ -29,7 +29,7 @@ const formatSize = (bytes: number) =>
 export const libraries: Library[] = Object.entries(metas)
   .flatMap(([path, meta]) => {
     const id = path.split('/').at(-2)!;
-    const file = `${id}.${meta.plugins[0] ?? 'machai'}-library`;
+    const file = `${id}.${meta.plugins[0] ?? 'synth'}-library`;
     const url = files[path.replace('library.json', file)];
     if (!url) return [];
     const bytes = statSync(join(process.cwd(), 'library/libraries', id, file)).size;

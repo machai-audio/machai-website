@@ -40,7 +40,9 @@ function previewsFor(id: string): Record<string, string> {
   const out: Record<string, string> = {};
   for (const [path, url] of Object.entries(previewUrls)) {
     const [folder, file] = path.split('/').slice(-2);
-    if (folder === id) out[file.replace(/\.jpg$/, '')] = url;
+    // The themes repository still names the synth's previews `machai.jpg`, from before it was Synth.
+    const plugin = file.replace(/\.jpg$/, '');
+    if (folder === id) out[plugin === 'machai' ? 'synth' : plugin] = url;
   }
   return out;
 }
