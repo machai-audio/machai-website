@@ -10,9 +10,9 @@
     "border.soft": "#26262a",
     "text": "#ececef",
     "text.muted": "#9d9da6",
-    "accent": "#ff6ac1",
-    "accent.soft": "#ff6ac133",
+    "accent": "#ff88cc",
+    "accent.soft": "#ff88cc33",
     "modulation": "#7a8cff",
-    "meter": "#ff6ac1"
+    "meter": "#ff88cc"
   }
 }

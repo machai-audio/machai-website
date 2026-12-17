@@ -8,15 +8,17 @@ const out = released.filter((p) => p.version).length;
 const soon = released.length - out;
 const planned = plugins.length - released.length;
 const synth = plugins.find((p) => p.id === 'synth')!;
+const manager = plugins.find((p) => p.id === 'plugin-manager')!;
+const daw = plugins.find((p) => p.id === 'machai')!;
 // The five newest releases, linked to their plugin's page where there is one.
 const latest = releases.slice(0, 5);
 const pageOf = (id: string) => plugins.find((p) => p.id === id)?.page;
 ---
 <Base>
   <section class="rule hero">
-    <h1 class="display h-xl">Free plugins that work. Learn one, learn them all.</h1>
+    <h1 class="display h-xl">Free audio software that works. Learn one, learn them all.</h1>
     <div class="hero-row">
-      <p class="lede soft">Machai is a growing set of instruments and effects for Logic, Ableton and the rest, made by one person and given away. There's no account, no trial and no catch.</p>
+      <p class="lede soft">Machai is a growing set of instruments and effects for Logic, Ableton and the rest, with an app to manage all your plugins, from any maker, and a DAW of its own to follow. It's made by one person and given away. There's no account, no trial and no catch.</p>
       <div class="actions">
         <a class="btn btn-light" href="/plugins">See the plugins</a>
         <a class="btn btn-outline" href="/library">Sound library</a>
@@ -67,7 +69,7 @@ const pageOf = (id: string) => plugins.find((p) => p.id === id)?.page;
     <div class="cols">
       <div>
         <h3 class="h-sm">Free</h3>
-        <p class="muted">Every plugin, every sound library, every update. No account, no trial, no feature held back for a paid version.</p>
+        <p class="muted">Every plugin, every app, every sound library, every update. No account, no trial, no feature held back for a paid version.</p>
       </div>
       <div>
         <h3 class="h-sm">Fast</h3>
@@ -106,6 +108,15 @@ const pageOf = (id: string) => plugins.find((p) => p.id === id)?.page;
       <li><strong>Bring your own theme</strong><p class="muted">Machai's own look is built in. Download more, or make your own. <a href="/themes">Themes</a></p></li>
       <li><strong>Bring your own effects chain</strong><p class="muted">Use the built-in effects, or switch them off and run your favourite plugins after it.</p></li>
       <li><strong>Bring your own DAW</strong><p class="muted">AU for Logic and GarageBand, VST3 and CLAP for Ableton, Cubase, FL Studio, Bitwig and Reaper.</p></li>
+    </ul>
+  </section>
+
+  <section class="section rule">
+    <h2 class="display h-lg way">More than plugins.</h2>
+    <p class="closing soft">Two apps are planned to go around them.</p>
+    <ul class="byo apps">
+      <li><span class="mono muted small">{manager.number} · planned</span><strong>{manager.name} by Machai</strong><p class="muted">One app and service for every plugin you use, not only Machai’s. Makers publish their plugins and updates to it, and it installs them in every DAW on your Mac and keeps them up to date, with no installers to run and nothing to copy by hand.</p></li>
+      <li><span class="mono muted small">{daw.number} · planned</span><strong>{daw.name}</strong><p class="muted">A DAW for making whole songs, built around the plugins: the same look, the same controls and the same themes, from the first note to the master.</p></li>
     </ul>
   </section>
 
@@ -210,6 +221,7 @@ const pageOf = (id: string) => plugins.find((p) => p.id === id)?.page;
   .byo strong { font-size: 20px; font-weight: 600; }
   .byo p { margin: 6px 0 0; font-size: 15px; }
   .closing { margin: 0 0 32px; font-size: 18px; }
+  .apps li > span { display: block; margin-bottom: 6px; }
 
   .log { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 24px; padding: 14px 0; border-bottom: 1px solid var(--border); }
   .log > :first-child { width: 120px; }

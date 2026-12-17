@@ -18,6 +18,7 @@ export const sections = [
   { id: 'mastering', name: 'Mastering', first: 61, about: 'The last steps on a mix: loudness, width and final balance.' },
   { id: 'analysis', name: 'Analysis', first: 71, about: 'Seeing what you hear: spectrum, loudness and stereo. They change nothing, so they go anywhere.' },
   { id: 'utility', name: 'Utility', first: 81, about: 'Tools that do one plain job, like setting a level, anywhere on a channel.' },
+  { id: 'apps', name: 'Apps', first: 101, about: 'Standalone apps that run outside your DAW.' },
 ] as const;
 
 export type SectionId = (typeof sections)[number]['id'];
@@ -123,7 +124,7 @@ const declared: Plugin[] = [
   },
   {
     id: 'tune',
-    colors: ['#3ddc97', '#f7a8ff'],
+    colors: ['#00ffdd', '#f7a8ff'],
     section: 'pitch',
     name: 'Tune',
     byMachai: true,
@@ -137,7 +138,7 @@ const declared: Plugin[] = [
   },
   {
     id: 'gate',
-    colors: ['#ff4d5e', '#e8e4da'],
+    colors: ['#ff5f7e', '#e8e4da'],
     section: 'cleanup',
     name: 'Gate',
     byMachai: true,
@@ -184,7 +185,7 @@ const declared: Plugin[] = [
     byMachai: true,
     kind: 'Effect',
     status: 'released',
-    colors: ['#ff7a59', '#a98bff'],
+    colors: ['#ffa8a8', '#1aa89c'],
     summary: 'Pumping and ducking you draw: set off in time with your song, by MIDI notes or by a sidechain input, with ready-made shapes.',
     formats: ['AU', 'VST3', 'CLAP'],
     page: '/plugins/sidechain',
@@ -226,7 +227,7 @@ const declared: Plugin[] = [
     byMachai: true,
     kind: 'Effect',
     status: 'released',
-    colors: ['#ff6ac1', '#7a8cff'],
+    colors: ['#ff88cc', '#7a8cff'],
     summary: 'A phaser that shows its notches moving: 2 to 12 stages, feedback, stereo spread and an LFO free or in time with your song.',
     formats: ['AU', 'VST3', 'CLAP'],
     page: '/plugins/phaser',
@@ -235,7 +236,7 @@ const declared: Plugin[] = [
   },
   {
     id: 'flanger',
-    colors: ['#8bd450', '#ff9e7a'],
+    colors: ['#65a30d', '#ff9e7a'],
     section: 'colour',
     name: 'Flanger',
     byMachai: true,
@@ -310,7 +311,7 @@ const declared: Plugin[] = [
     byMachai: true,
     kind: 'Mastering',
     status: 'released',
-    colors: ['#ffd60a', '#a77bdc'],
+    colors: ['#ffe9a8', '#7a5cff'],
     summary: 'A limiter that makes a mix loud without it clipping and shows what it takes off, with true peak, lookahead and loudness in LUFS for streaming.',
     formats: ['AU', 'VST3', 'CLAP'],
     page: '/plugins/limiter',
@@ -324,7 +325,7 @@ const declared: Plugin[] = [
     byMachai: true,
     kind: 'Analysis',
     status: 'released',
-    colors: ['#b8f2e6', '#5e60ce'],
+    colors: ['#b8f2e6', '#ff7ab6'],
     summary: 'See a sound or a mix: its spectrum against a reference track, its loudness in LUFS against a streaming, CD or film target, and its stereo image. It changes nothing.',
     formats: ['AU', 'VST3', 'CLAP'],
     page: '/plugins/analyzer',
@@ -358,6 +359,16 @@ const declared: Plugin[] = [
     page: '/plugins/tuner',
     screenshot: '/images/plugins/tuner/editor.png',
     screenshotSize: [1280, 720],
+  },
+  {
+    id: 'plugin-manager',
+    section: 'apps',
+    name: 'Plugin Manager',
+    byMachai: true,
+    kind: 'App',
+    status: 'planned',
+    summary:
+      'One app for all your plugins, from any maker. Makers publish their plugins and updates to it, and it installs them and keeps them up to date in every DAW on your Mac.',
   },
 ];
 
