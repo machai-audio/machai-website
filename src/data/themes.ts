@@ -20,7 +20,7 @@ const previewUrls = import.meta.glob<string>('../../themes/previews/*/*.jpg', { 
 /** Themes the plugins ship with, shown as built in rather than as a download. */
 const BUILT_IN = new Set(['machai', 'phaser', 'sidechain', 'eq', 'delay', 'reverb', 'gate', 'chorus', 'compressor', 'limiter', 'flanger', 'trance-gate', 'arpeggiator', 'granular', 'drum-machine', 'analyzer', 'drive', 'gain', 'tuner', 'vocoder', 'tune']);
 /** Built-in themes come first, in the suite's order. */
-const BUILT_IN_ORDER = ['machai', 'granular', 'drum-machine', 'arpeggiator', 'tune', 'gate', 'eq', 'compressor', 'sidechain', 'drive', 'chorus', 'phaser', 'flanger', 'trance-gate', 'vocoder', 'delay', 'reverb', 'limiter', 'analyzer', 'gain', 'tuner'];
+const BUILT_IN_ORDER = ['machai', 'drum-machine', 'arpeggiator', 'tune', 'gate', 'eq', 'compressor', 'sidechain', 'drive', 'chorus', 'phaser', 'flanger', 'trance-gate', 'vocoder', 'delay', 'reverb', 'granular', 'limiter', 'analyzer', 'gain', 'tuner'];
 
 export interface Theme {
   id: string;

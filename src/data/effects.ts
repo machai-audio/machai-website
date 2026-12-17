@@ -150,14 +150,15 @@ export const effects: Record<string, Effect> = {
     libraries: [],
   },
   granular: {
-    description: 'Granular by Machai, a free granular synth for macOS: AU, VST3 and CLAP.',
+    description: 'Granular by Machai, a free granular effect for macOS: AU, VST3 and CLAP.',
     features: [
-      { lead: 'See the grains:', text: 'the sample is drawn large, with every grain playing over it as loud as it is right now, and the stretch they may start from shaded either side of the position.' },
+      { lead: 'Grains of anything:', text: 'put it on a synth, a vocal, a drum loop or a whole mix. It keeps the last quarter of a second to eight seconds of what comes in, and plays it back as a cloud of short grains, mixed with the dry sound as much as you like.' },
+      { lead: 'See the grains:', text: 'the input scrolls in from the right, with every grain playing over it as loud as it is right now, and the stretch they may start from shaded either side of the position. Click or drag on it to reach further back.' },
       { lead: 'Shape the cloud:', text: 'position, spray, size from 5 ms to a second, density from 1 to 200 grains a second or in time with your song, pitch, random detune, stereo spread and how many play backwards, in Hann, triangle, Tukey or rectangle windows with skew.' },
-      { lead: 'Any sample:', text: 'drop a WAV or AIFF on the window or click Import, then freeze it where it is or let the position travel through it as a note holds. With none loaded, it plays a pad of its own.' },
-      { lead: 'The rest of a synth:', text: 'a filter the grains can go through or skip, three envelopes, four LFOs and an eight-slot matrix you fill by dragging a source onto a knob, then distortion, chorus, delay and reverb. Up to 16 voices.' },
+      { lead: 'Freeze and feedback:', text: 'freeze holds what it has, so the grains keep playing while the track moves on. Feedback sends the grains back in for washes and shimmer that keep growing, without running away.' },
+      { lead: 'Move it:', text: 'four LFOs and a follower that tracks how loud the input is, in an eight-slot matrix you fill by dragging a source onto a knob, then a filter the grains can go through or skip, and distortion, chorus, delay and reverb.' },
     ],
-    logic: 'In Logic, choose AU Instruments › Machai › Granular on a software instrument track. The project keeps the path to your sample rather than a copy of it, so leave the file where it is.',
+    logic: 'In Logic, choose Audio Units › Machai › Granular in any track’s Audio FX slot, or on a bus to send several tracks to one cloud.',
     libraries: [],
   },
   'drum-machine': {

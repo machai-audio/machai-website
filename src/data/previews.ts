@@ -751,76 +751,70 @@ const panelTabs = (names: string[], right: string, c = 'var(--ac)') =>
 
 function granular(): Preview {
   const rnd = seeded(11);
-  // The sample, as 240 columns of peaks, with the spray shaded round the position and the
-  // grains playing over it.
-  const W = 850, H = 200, centre = 0.66, spray = 0.09;
+  // The last four seconds of input, newest on the right: plucked notes, each fading, with a
+  // rest every two seconds. The spray is shaded round the position, with the grains over it.
+  const W = 850, H = 200, centre = 0.8, spray = 0.1;
   let svg = `<rect x="${f1((centre - spray) * W)}" y="0" width="${f1(2 * spray * W)}" height="${H}" fill="var(--mo)" fill-opacity="0.08"/>`;
   for (let c = 0; c < 240; c++) {
-    const a = Math.min(0.95, Math.max(0.25, 0.58 + 0.14 * Math.sin(c / 9) + 0.1 * Math.sin(c / 23 + 1) + (rnd() - 0.5) * 0.3));
+    const step = (c / 240) * 16, age = step % 1, rest = Math.floor(step) % 8 === 7;
+    const a = rest ? 0.03 : Math.min(0.95, 0.12 + 0.8 * Math.exp(-age * 1.6) + (rnd() - 0.5) * 0.06);
     const half = a * H * 0.42;
     svg += `<rect x="${f1(((c + 0.5) / 240) * W - 0.75)}" y="${f1(H / 2 - half)}" width="1.5" height="${f1(half * 2)}" fill="var(--ac)" fill-opacity="0.8"/>`;
   }
-  for (const [at, level] of [[0.6, 0.58], [0.615, 0.56], [0.645, 0.55]]) {
+  for (const [at, level] of [[0.76, 0.5], [0.79, 0.62], [0.83, 0.42]]) {
     const pts: [number, number][] = [];
     for (let i = 0; i <= 24; i++) pts.push([at * W - 11 + (i / 24) * 22, H - Math.pow(Math.sin((Math.PI * i) / 24), 2) * level * H * 0.72]);
     svg += `<path d="${path(pts)}Z" fill="var(--mo)" fill-opacity="0.18" stroke="var(--mo)" stroke-width="1.25" vector-effect="non-scaling-stroke"/>`;
   }
   svg += `<line x1="${f1(centre * W)}" y1="0" x2="${f1(centre * W)}" y2="${H}" stroke="var(--tx)" stroke-width="1.5" vector-effect="non-scaling-stroke"/>`;
-  const labels = `<span class="gl" style="left:calc(${centre * 100}% + 6px);top:6px;color:var(--tx);background:var(--bg);padding:0 4px">position 66%</span>` +
-    `<span class="gl" style="left:calc(${(centre + spray) * 100}% + 4px);bottom:6px;color:var(--mo)">spray ±9%</span><span class="gl" style="left:6px;bottom:6px">0:00</span><span class="gl" style="right:6px;bottom:6px">0:08.0</span>`;
+  const labels = `<span class="gl" style="right:calc(${(1 - centre) * 100}% + 6px);top:6px;color:var(--tx);background:var(--bg);padding:0 4px">position · 0.80 s ago</span>` +
+    `<span class="gl" style="right:calc(${(1 - centre + spray) * 100}% + 4px);bottom:6px;color:var(--mo)">spray ±0.40 s</span><span class="gl" style="left:6px;bottom:6px">−4.0 s</span><span class="gl" style="right:6px;bottom:6px">now</span>`;
   const chip = `<span class="mono" style="padding:2px 7px;border-radius:4px;font-size:11px;color:var(--ac);background:color-mix(in srgb, var(--ac) 12%, transparent)">→ Filter</span>`;
-  const sample = panel('Sample', `<div class="gw" style="flex:1;margin:10px">${fillWell(W, H, svg)}${labels}</div>
-<div class="knobs" style="padding:0 6px 10px">${knob('Position', '40%', 0.4)}${knob('Spray', '9%', 0.09, { c: 'var(--mo)' })}${knob('Size', '50 ms', 0.35)}${knob('Density', '24 /s', 0.45)}${knob('Pitch', '0 st', 0.5)}${knob('Detune', '±12 ct', 0.12, { c: 'var(--mo)' })}${knob('Pan', '±40%', 0.4, { c: 'var(--mo)' })}${knob('Reverse', '25%', 0.25, { c: 'var(--mo)' })}</div>`,
-    { sub: 'Glass Pad', right: `${button('Import')}<span class="mu">Freeze</span>${toggle(false)}${chip}`, style: 'flex:1;display:flex;flex-direction:column' });
+  const input = panel('Input', `<div class="gw" style="flex:1;margin:10px">${fillWell(W, H, svg)}${labels}</div>
+<div class="knobs" style="padding:0 6px 10px">${knob('Length', '4.00 s', 0.55)}${knob('Position', '25%', 0.25)}${knob('Spray', '10%', 0.1, { c: 'var(--mo)' })}${knob('Size', '80 ms', 0.4)}${knob('Density', '20 /s', 0.43)}${knob('Pitch', '0 st', 0.5)}${knob('Detune', '±8 ct', 0.08, { c: 'var(--mo)' })}${knob('Pan', '±40%', 0.4, { c: 'var(--mo)' })}${knob('Reverse', '20%', 0.2, { c: 'var(--mo)' })}</div>`,
+    { sub: 'the last 4.0 s, newest on the right', right: `<span class="mu">Freeze</span>${toggle(false)}${chip}`, style: 'flex:1;display:flex;flex-direction:column' });
 
   // One grain, in its window.
   const GW = 260, GH = 160;
   const bell: [number, number][] = [];
   for (let i = 0; i <= 60; i++) bell.push([8 + (i / 60) * (GW - 16), GH - 10 - Math.pow(Math.sin((Math.PI * i) / 60), 2) * (GH - 30)]);
   const grainSvg = hline(GH - 10, GW) + `<path d="${path(bell)}Z" fill="var(--ac)" fill-opacity="0.14"/><path d="${path(bell)}" stroke="var(--ac)" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"/>`;
-  const grain = panel('Grain', `<div class="gw" style="flex:1;margin:10px 10px 8px">${fillWell(GW, GH, grainSvg)}<span class="gl" style="left:6px;top:6px">one grain</span><span class="gl" style="right:6px;top:6px;color:var(--tx)">50 ms</span></div>
+  const grain = panel('Grain', `<div class="gw" style="flex:1;margin:10px 10px 8px">${fillWell(GW, GH, grainSvg)}<span class="gl" style="left:6px;top:6px">one grain</span><span class="gl" style="right:6px;top:6px;color:var(--tx)">80 ms</span></div>
 <div style="padding:0 10px">${seg(['Hann', 'Tri', 'Tukey', 'Rect'], 0, 'full')}</div>
-<div class="knobs" style="padding:12px 0 10px">${knob('Skew', '0%', 0.5)}${knob('Sync', 'off', 0, { dim: true })}${knob('Voices', '8', 0.22)}</div>`,
+<div class="knobs" style="padding:12px 0 10px">${knob('Skew', '0%', 0.5)}${knob('Sync', 'off', 0, { dim: true })}${knob('Voices', '16', 0.24)}</div>`,
     { sub: 'the shape of each', style: 'width:289px;flex:none;display:flex;flex-direction:column' });
 
-  // Envelope 1, LFO 1 on the position, and the filter.
-  const EW = 270, EH = 150;
-  const env = `<path d="M0 ${EH}L16 8C40 50 60 52 120 52L170 52C185 110 200 ${EH} ${EW} ${EH}" stroke="var(--ac)" stroke-width="2" fill="var(--ac)" fill-opacity="0.12" vector-effect="non-scaling-stroke"/>`;
-  const envPts = [[6, 5], [44, 35], [63, 35]].map(([x, y]) => `<i class="hd-pt" style="left:${x}%;top:${y}%"></i>`).join('');
-  const envelope = `<section class="p" style="flex:1;display:flex;flex-direction:column">${panelTabs(['ENV 1', 'ENV 2', 'ENV 3'], '<span class="mu">→ amp</span>')}
-<div class="pb" style="flex:1;display:grid;grid-template-columns:1fr 130px;gap:10px;padding:10px;min-height:0"><div class="gw">${fillWell(EW, EH, env)}${envPts}</div>
-<div class="kg2">${knob('Attack', '0.005 s', 0.1, { size: 30 })}${knob('Decay', '0.600 s', 0.4, { size: 30 })}${knob('Sustain', '70%', 0.7, { size: 30 })}${knob('Release', '0.250 s', 0.3, { size: 30 })}</div></div></section>`;
+  // The output's meters and knobs, LFO 1 on the position, and the filter.
+  const meterRow = (label: string, level: number, c: string, reading: string) =>
+    `<div class="row mono" style="gap:10px;font-size:10px"><span class="mu" style="width:56px">${label}</span><span class="mt" style="flex:1"><i style="width:${level * 100}%;background:${c}"></i></span><span style="width:44px;text-align:right">${reading}</span></div>`;
+  const follower = `<span class="mono" style="padding:2px 8px;border:1px solid var(--bd);border-radius:4px;font-size:11px;color:var(--mo)">● Follower</span>`;
+  const output = panel('Output', `<div class="gw" style="flex:1;margin:10px 10px 0;display:flex;flex-direction:column;justify-content:center;gap:7px;padding:0 12px">${meterRow('In', 0.31, 'var(--mu)', '-41.3')}${meterRow('Follower', 0.66, 'var(--mo)', '66%')}${meterRow('Out', 0.58, 'var(--me)', '-25.2')}</div>
+<div class="knobs" style="padding:10px 0 12px">${knob('Mix', '50%', 0.5)}${knob('Feedback', '20%', 0.21, { c: 'var(--mo)' })}${knob('Output', '0.0 dB', 0.75)}</div>`,
+    { right: `<span class="mu" style="margin-right:8px">not routed</span>${follower}`, style: 'flex:1;display:flex;flex-direction:column' });
   const LW = 270, LH = 150;
   const lp: [number, number][] = [];
   for (let i = 0; i <= 120; i++) lp.push([(i / 120) * LW, LH / 2 - 62 * Math.sin(2 * Math.PI * (i / 120) * 2)]);
   const lfo = `<section class="p" style="flex:1;display:flex;flex-direction:column">${panelTabs(['LFO 1', 'LFO 2', 'LFO 3', 'LFO 4'], '<span style="color:var(--mo)">→ position</span>', 'var(--mo)')}
 <div class="pb" style="flex:1;display:grid;grid-template-columns:1fr 130px;gap:10px;padding:10px;min-height:0"><div class="gw">${fillWell(LW, LH, hline(LH / 2, LW) + `<path d="${path(lp)}" stroke="var(--mo)" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"/>`)}<i class="pt" style="left:30%;top:75%"></i></div>
-<div style="display:flex;flex-direction:column;justify-content:space-between"><div class="kg2">${knob('Rate', '2.0 Hz', 0.4, { c: 'var(--mo)', size: 30 })}${knob('Shape', 'Sine', 0, { c: 'var(--mo)', size: 30 })}${knob('Phase', '0%', 0, { c: 'var(--mo)', size: 30 })}</div>
-<div class="row" style="gap:10px;justify-content:center"><span class="mu">Sync</span><span class="mono" style="padding:2px 8px;border:1px solid var(--mo);border-radius:4px;background:color-mix(in srgb, var(--mo) 18%, transparent)">Retrig</span></div></div></div></section>`;
+<div style="display:flex;flex-direction:column;justify-content:space-between"><div class="kg2">${knob('Rate', '0.2 Hz', 0.15, { c: 'var(--mo)', size: 30 })}${knob('Shape', 'Sine', 0, { c: 'var(--mo)', size: 30 })}${knob('Phase', '0%', 0, { c: 'var(--mo)', size: 30 })}</div>
+<div class="row" style="gap:10px;justify-content:center"><span class="mu">Sync</span></div></div></div></section>`;
   const FW = 260, FH = 75;
   const fpts: [number, number][] = [];
   for (let i = 0; i <= 100; i++) {
     const t = i / 100;
-    fpts.push([t * FW, 20 - (t > 0.6 && t < 0.86 ? Math.sin(((t - 0.6) / 0.26) * Math.PI) * 4 : 0) + (t > 0.86 ? Math.pow((t - 0.86) / 0.14, 1.6) * 30 : 0)]);
+    fpts.push([t * FW, 20 - (t > 0.75 && t < 0.92 ? Math.sin(((t - 0.75) / 0.17) * Math.PI) * 4 : 0) + (t > 0.92 ? Math.pow((t - 0.92) / 0.08, 1.6) * 30 : 0)]);
   }
-  const filter = panel('Filter', `<div class="gw" style="flex:1;margin:10px">${fillWell(FW, FH, `<path d="${path(fpts)}L${FW} ${FH}L0 ${FH}Z" fill="var(--ac)" fill-opacity="0.14"/><path d="${path(fpts)}" stroke="var(--ac)" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"/>`)}<i class="hd-pt" style="left:86%;top:24%"></i></div>
-<div class="knobs" style="padding:0 0 10px">${knob('Cutoff', '8.0 kHz', 0.8, { size: 30 })}${knob('Res', '10%', 0.1, { size: 30 })}${knob('Drive', '0%', 0, { size: 30 })}${knob('Key', '0%', 0, { size: 30 })}</div>`,
+  const filter = panel('Filter', `<div class="gw" style="flex:1;margin:10px">${fillWell(FW, FH, `<path d="${path(fpts)}L${FW} ${FH}L0 ${FH}Z" fill="var(--ac)" fill-opacity="0.14"/><path d="${path(fpts)}" stroke="var(--ac)" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"/>`)}<i class="hd-pt" style="left:92%;top:24%"></i></div>
+<div class="knobs" style="padding:0 0 10px">${knob('Cutoff', '12.0 kHz', 0.86, { size: 30 })}${knob('Res', '10%', 0.1, { size: 30 })}${knob('Drive', '0%', 0, { size: 30 })}</div>`,
     { sub: 'LP 24', right: '<span class="chip tx">Main</span>', style: 'width:289px;flex:none;display:flex;flex-direction:column' });
 
-  // Seven octaves of keys, C1 to B7, with C, E and G above middle C held.
-  const whites = 49, held = new Set([21, 23, 25]);
-  let keys = '';
-  for (let i = 0; i < whites; i++) keys += `<i class="wk${held.has(i) ? ' on' : ''}" style="left:${f1((i / whites) * 100)}%;width:${f1(100 / whites - 0.12)}%">${i % 7 === 0 ? `<span>C${i / 7 + 1}</span>` : ''}</i>`;
-  for (let i = 0; i < whites - 1; i++) if (![2, 6].includes(i % 7)) keys += `<i class="bk" style="left:${f1(((i + 0.68) / whites) * 100)}%;width:${f1((100 / whites) * 0.62)}%"></i>`;
-
-  const voices = `<span class="mono mu" style="font-size:11px">3 / 16 voices</span><span class="mt" style="width:60px"><i style="width:19%;background:var(--ac)"></i></span>`;
-  const html = `${instrumentHeader('Granular', ['Grains', 'FX', 'Matrix', 'Global'], voices)}
+  const meters = `<span class="mono mu" style="font-size:11px">IN</span><span class="mt" style="width:60px"><i style="width:30%;background:var(--mu)"></i></span><span class="mono mu" style="font-size:11px;margin-left:6px">OUT</span><span class="mt" style="width:60px"><i style="width:58%;background:var(--me)"></i></span>`;
+  const html = `${instrumentHeader('Granular', ['Grains', 'FX', 'Matrix'], meters)}
 <div class="bd" style="display:flex;flex-direction:column;gap:12px;padding:12px">
-<div style="height:340px;flex:none;display:flex;gap:12px">${sample}${grain}</div>
-<div style="flex:1;min-height:0;display:flex;gap:12px">${envelope}${lfo}${filter}</div></div>
-<div class="kb" style="margin:0">${keys}</div>
-${instrumentFooter('Poly 16 · Glide 0 ms')}`;
-  return { id: 'granular', width: 1200, height: 704, html };
+<div style="height:340px;flex:none;display:flex;gap:12px">${input}${grain}</div>
+<div style="flex:1;min-height:0;display:flex;gap:12px">${output}${lfo}${filter}</div></div>
+${instrumentFooter('Mix 50% · Feedback 20%')}`;
+  return { id: 'granular', width: 1200, height: 660, html };
 }
 
 // ---- Drum Machine ---------------------------------------------------------------------
@@ -1276,4 +1270,4 @@ ${osc(1, true)}${osc(2, false)}${osc(3, false)}${filter}
   return { id: 'synth', width: 1200, height: 704, html };
 }
 
-export const previews: Preview[] = [machai(), granular(), drumMachine(), arpeggiator(), phaser(), sidechain(), eq(), delay(), reverb(), gate(), chorus(), compressor(), limiter(), flanger(), tranceGate(), drive(), analyzer(), gain(), tuner(), vocoder(), tune()];
+export const previews: Preview[] = [machai(), drumMachine(), arpeggiator(), phaser(), sidechain(), eq(), delay(), reverb(), granular(), gate(), chorus(), compressor(), limiter(), flanger(), tranceGate(), drive(), analyzer(), gain(), tuner(), vocoder(), tune()];
